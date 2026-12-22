@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>估算侦探社 · 抓Bug考核</title>
+<style>
+:root{--ink:#1c2b3a;--mut:#5b6b7c;--line:#dde6ef;--bg:#f6f9fc;--blue:#2b6cb0;--grn:#2f855a;--red:#c0392b;--org:#c05621;--gold:#b7791f;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px;}
+header{text-align:center;padding:18px 0 6px;position:relative;}
+header h1{margin:0;font-size:24px;letter-spacing:1px;}
+header .sub{color:var(--mut);font-size:13px;margin-top:6px;line-height:1.6;}
+.badge{display:inline-block;background:#eef4fb;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--blue);margin-top:8px;}
+#muteBtn{position:absolute;top:16px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer;color:var(--ink);}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(28,43,58,.05);}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.grade-btn,.bigbtn{font-family:inherit;}
+.grade-btn{padding:12px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:14px;cursor:pointer;color:var(--ink);}
+.grade-btn small{display:block;color:var(--mut);font-size:11px;margin-top:3px;}
+.grade-btn.on{border-color:var(--blue);background:#eef4fb;color:var(--blue);font-weight:bold;}
+.grade-btn .done{color:var(--grn);font-weight:bold;}
+.bigbtn{width:100%;padding:14px;border-radius:12px;border:none;font-size:17px;font-weight:bold;cursor:pointer;margin-top:8px;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-gray{background:#e8eef5;color:var(--ink);}
+.btn-green{background:var(--grn);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-org{background:var(--org);color:#fff;}
+/* 小算计算器脸 */
+.xiaosuan-scene{position:relative;background:linear-gradient(180deg,#1d2433,#131826);border-radius:14px;padding:14px 12px 10px;overflow:hidden;}
+.xiaosuan{max-width:190px;margin:0 auto;background:#3a4664;border:3px solid #232c44;border-radius:12px;padding:10px 12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s;}
+.xiaosuan.screen-shake{animation:xshake .45s;}
+@keyframes xshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-2deg)}40%{transform:translateX(5px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.xs-screen{background:#0f1420;border-radius:8px;padding:6px 8px;text-align:right;font-family:Consolas,monospace;font-size:20px;color:#7fe08f;min-height:30px;box-shadow:inset 0 0 8px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;}
+.xs-screen .xs-ans{color:#ffd166;font-weight:bold;}
+.xs-eyes{display:flex;justify-content:space-around;padding:8px 24px 2px;}
+.xs-eye{width:16px;height:16px;background:#9fb4e8;border-radius:50%;position:relative;transition:all .2s;}
+.xs-eye::after{content:"";position:absolute;top:5px;left:4px;width:6px;height:6px;background:#1d2433;border-radius:50%;}
+.xiaosuan.worried .xs-eye{background:#f5c76e;transform:translateY(3px);}
+.xiaosuan.caught .xs-eye{background:#ff8a7a;}
+.xiaosuan.caught .xs-eye::after{background:transparent;border-top:3px solid #1d2433;width:14px;height:8px;border-radius:0;transform:rotate(45deg);top:4px;left:1px;}
+.xiaosuan.happy .xs-eye{background:#a5e8a5;height:10px;top:4px;border-radius:10px 10px 0 0;}
+.xs-mouth{height:8px;margin:6px 30px 4px;border-radius:0 0 10px 10px;background:#9fb4e8;transition:all .2s;}
+.xiaosuan.worried .xs-mouth{background:#f5c76e;height:4px;border-radius:6px;transform:rotate(3deg);}
+.xiaosuan.caught .xs-mouth{background:#ff8a7a;height:6px;border-radius:6px;transform:rotate(-2deg);}
+.xiaosuan.happy .xs-mouth{background:#a5e8a5;height:10px;border-radius:10px;}
+.xs-label{color:#8fa3d0;font-size:11px;text-align:center;margin-top:6px;letter-spacing:2px;}
+.xiaosuan-state{position:absolute;top:10px;right:12px;font-size:12px;color:#9fb4e8;background:rgba(0,0,0,.3);border-radius:8px;padding:3px 10px;}
+/* 表达式 */
+.expr{font-size:30px;font-weight:bold;text-align:center;margin:10px 0 4px;letter-spacing:2px;font-family:Consolas,monospace;}
+.ai-ans{text-align:center;font-size:16px;color:var(--mut);margin-bottom:4px;}
+.ai-ans b{color:var(--org);font-size:22px;}
+/* 倒计时 */
+.judge-row{display:flex;gap:10px;}
+.judge-row .bigbtn{flex:1;margin-top:4px;}
+.timer-wrap{display:flex;align-items:center;gap:8px;margin:8px 0 2px;}
+.timer-wrap .bomb{font-size:18px;}
+.timer-wrap .tbar{flex:1;height:12px;background:#e8eef5;border-radius:999px;overflow:hidden;border:1px solid var(--line);}
+.timer-wrap #tfill{height:100%;background:#2f855a;border-radius:999px;transition:width .1s linear;}
+.timer-wrap.danger .bomb{animation:shake .4s infinite;}
+.timer-wrap.danger #tfill{background:#c0392b;}
+.timer-wrap .tsec{font-size:13px;font-weight:bold;color:var(--mut);width:34px;text-align:right;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+/* 爆炸粒子 */
+.boom-layer{position:fixed;inset:0;pointer-events:none;z-index:99;}
+.boom-p{position:absolute;width:12px;height:12px;border-radius:3px;left:50%;top:45%;}
+@keyframes boomfly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.boom-p{animation:boomfly .8s ease-out forwards;}
+.flash{position:fixed;inset:0;background:#ff9a3c;opacity:.35;pointer-events:none;z-index:98;animation:flashfade .5s forwards;}
+@keyframes flashfade{to{opacity:0}}
+/* 工具 */
+.tool-row{display:flex;gap:10px;margin-top:8px;}
+.tool-row .bigbtn{flex:1;margin-top:0;font-size:15px;padding:12px;}
+.tool-row .bigbtn:disabled{opacity:.4;cursor:not-allowed;}
+/* 反馈 */
+.fb{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.8;margin-top:10px;position:relative;}
+.fb.good{background:#eaf6ef;border:1px solid #bfe0cb;}
+.fb.bad{background:#fdeeea;border:1px solid #f0c6bc;}
+.fb.info{background:#eef4fb;border:1px solid #cddff2;}
+.fb .tag{font-weight:bold;}
+.stamp{position:absolute;top:6px;right:10px;border:3px solid var(--red);color:var(--red);font-weight:bold;font-size:15px;padding:2px 8px;border-radius:6px;transform:rotate(12deg);opacity:.85;animation:stampin .3s ease-out;}
+@keyframes stampin{0%{transform:rotate(12deg) scale(2.2);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:.85}}
+.warn{font-size:12px;color:var(--mut);text-align:center;margin-top:8px;line-height:1.6;}
+.scorebar{display:flex;gap:8px;margin-top:12px;}
+.scorebar .s{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 4px;}
+.scorebar .s b{font-size:18px;display:block;}
+.scorebar .s span{font-size:11px;color:var(--mut);}
+.title-chip{text-align:center;margin-top:10px;font-size:13px;color:var(--gold);font-weight:bold;}
+.summary h2{margin:4px 0 8px;text-align:center;}
+.summary .line{display:flex;justify-content:space-between;font-size:14px;padding:7px 4px;border-bottom:1px dashed var(--line);}
+.footer-tip{font-size:12px;color:var(--mut);margin-top:16px;line-height:1.8;}
+.hidden{display:none;}
+.rules{font-size:13px;line-height:1.9;color:#37485a;background:#f0f6fc;border:1px solid #cddff2;border-radius:10px;padding:12px 14px;}
+.q-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px;}
+.next-btn-streak{background:var(--gold) !important;color:#fff !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🕵️ 估算侦探社</h1>
+    <button id="muteBtn" title="静音开关">🔊</button>
+    <div class="sub">计算器 AI「小算」今天状态不好，答案里混着错。<br>你的武器只有两样：<b>估算区间</b> 和 <b>个位检查</b>。不许硬算！</div>
+    <div class="badge">估算侦探社 · 入职考核进行中</div>
+  </header>
+
+  <div class="card" id="setup">
+    <div style="font-weight:bold;margin-bottom:8px;">侦探守则（这就是获胜规则）</div>
+    <div class="rules">
+      1️⃣ <b>估算区间</b>：把数看成整十整百（48≈50、23≈20），先知道答案<b>大概多大、几位数</b>。加减乘除都能用。<br>
+      2️⃣ <b>个位检查</b>：结果的个位 = 个位的运算结果（8×3=24 → 积的个位一定是 4，进位不影响个位）。加减乘能用；<b>除法和小数不能用</b>。<br>
+      3️⃣ 倒计时结束前必须判决，<b>超时就爆炸</b>，Bug 逃走。硬算来不及——这正是逼你用数感的方法。
+    </div>
+    <div style="font-weight:bold;margin:14px 0 4px;">1️⃣ 选考核难度（年级）</div>
+    <div class="choice-grid" id="grades"></div>
+    <div style="font-weight:bold;margin:14px 0 4px;">2️⃣ 选任务（孩子做主）</div>
+    <div class="choice-grid" id="modeGrid"></div>
+    <div id="targetWrap" class="hidden">
+      <div style="font-weight:bold;margin:10px 0 4px;">连对目标（✓ = 你达成过的）</div>
+      <div class="choice-grid" id="targetGrid"></div>
+    </div>
+    <div style="font-weight:bold;margin:14px 0 4px;">3️⃣ 种子号（同号 = 同题）</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="seedInput" type="number" min="1" max="999999" placeholder="留空自动生成" style="flex:1;padding:10px 12px;border:1.5px solid #dde6ef;border-radius:10px;font-size:15px;color:#1c2b3a;background:#fff;">
+      <button class="bigbtn btn-gray" id="seedRoll" style="margin:0;padding:10px 16px;font-size:14px;">🎲 换一颗</button>
+    </div>
+    <div style="font-size:12px;color:var(--mut);margin-top:6px;line-height:1.7;">把种子号发给同学，两人填同一个号、选同一个年级——出的题一模一样，比谁抓得多。遇到怪现象记下种子号，侦探社可以原样重演这一局。</div>
+    <button class="bigbtn btn-blue" id="startBtn" style="margin-top:14px;">开始执勤（10 题一轮）</button>
+    <div class="warn">正式侦探从不竖式硬算。你要练的正是"不硬算也能抓错"的眼睛。</div>
+  </div>
+
+  <div class="card hidden" id="play">
+    <div class="q-meta"><span id="qNo">第 1 / 10 题</span><span id="combo">🔥 连对 0</span><span id="seedTag" style="color:var(--mut);font-size:12px;"></span></div>
+    <div class="xiaosuan-scene">
+      <div class="xiaosuan-state" id="xsState">待判决</div>
+      <div class="xiaosuan" id="xiaosuan">
+        <div class="xs-screen" id="xsScreen">READY</div>
+        <div class="xs-eyes"><div class="xs-eye"></div><div class="xs-eye"></div></div>
+        <div class="xs-mouth"></div>
+        <div class="xs-label">XIAO SUAN · MK-Ⅱ</div>
+      </div>
+    </div>
+    <div class="expr" id="expr"></div>
+    <div class="ai-ans">小算的答案：<b id="aiAns"></b></div>
+    <div class="timer-wrap" id="timerWrap"><span class="bomb">💣</span><div class="tbar"><div id="tfill" style="width:100%"></div></div><span class="tsec" id="tLeft">15</span></div>
+    <div class="judge-row">
+      <button class="bigbtn btn-green" id="btnOk">✅ 没毛病</button>
+      <button class="bigbtn btn-red" id="btnBad">🐛 有 Bug！</button>
+    </div>
+    <div id="toolArea" class="hidden">
+      <div style="text-align:center;font-size:13px;color:var(--mut);margin-top:10px;">用哪个工具把它钉死？（懂自己的武器才算真侦探）</div>
+      <div class="tool-row">
+        <button class="bigbtn btn-blue" id="toolEst">🔍 估算区间</button>
+        <button class="bigbtn btn-org" id="toolUnit">🎯 个位检查</button>
+      </div>
+    </div>
+    <div id="fb" class="fb hidden"></div>
+    <button class="bigbtn btn-gray hidden" id="nextBtn">下一题 →</button>
+  </div>
+
+  <div class="card summary hidden" id="done">
+    <h2 id="doneTitle">本轮执勤结束</h2>
+    <div class="line"><span>抓到的 Bug</span><b id="sCaught"></b></div>
+    <div class="line"><span>冤枉小算的次数</span><b id="sWrongJudge"></b></div>
+    <div class="line"><span>放走的 Bug</span><b id="sMiss"></b></div>
+    <div class="line"><span>工具选择准确率</span><b id="sTool"></b></div>
+    <div class="line"><span>本局种子号</span><b id="sSeed"></b></div>
+    <div class="title-chip" id="doneRank"></div>
+    <button class="bigbtn btn-blue" id="againBtn">再来一轮</button>
+    <button class="bigbtn btn-gray" id="copyLinkBtn">📋 复制挑战链接（同题发给同学）</button>
+    <button class="bigbtn btn-gray" id="backBtn">返回调整难度</button>
+    <div class="footer-tip" id="coachTip"></div>
+  </div>
+
+  <div class="card hidden" id="about">
+    <div style="font-weight:bold;margin-bottom:6px;">两件武器的说明书</div>
+    <div style="font-size:13px;line-height:1.9;color:#37485a;">
+      🔍 <b>估算区间</b>：取整看量级。48×23 → 40×20=800 到 50×30=1500 之间，四位数。加减乘除都能用。<br>
+      🎯 <b>个位检查</b>：结果的个位由个位运算决定（进位不影响个位）。加减乘可用；<b>除法和小数没有这个武器</b>——别踩坑，这正是两个武器要配合的原因。
+    </div>
+  </div>
+</div>
+<div class="boom-layer hidden" id="boomLayer"></div>
+<script type="module">
+import { unlock, setMuted, isMuted, sfx } from "./audio.js";
+
+// ---------- 题库（按年级课本进度） ----------
+var GRADES = {
+  g2:{name:"二年级", desc:"100以内加减", time:20, ops:["add2","sub2"]},
+  g3:{name:"三年级", desc:"万以内加减 · 乘一位数", time:18, ops:["add3","sub3","mul1"]},
+  g4:{name:"四年级", desc:"两位×两位 · 除法", time:18, ops:["mul2","mul2","div1"]},
+  g5:{name:"五年级", desc:"小数乘整数 · 小数加减", time:18, ops:["decMul","decAdd","mul2"]},
+  g6:{name:"六年级", desc:"大数乘法 · 小数乘法", time:15, ops:["mul32","decMul2"]}
+};
+var TARGETS=[3,5,10,15,20];
+// ---------- 种子系统：同一颗种子 = 任何人打开都是同一套题 ----------
+var SEED=0, rngState=0;
+function srand(s){ rngState=(s>>>0)||1; }
+function rng(){
+  rngState=(rngState+0x6D2B79F5)|0;
+  var t=rngState;
+  t=Math.imul(t^(t>>>15),t|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+}
+var rnd=function(a,b){return Math.floor(rng()*(b-a+1))+a;};
+var pick=function(a){return a[Math.floor(rng()*a.length)];};
+var fmt=function(n){return (Math.round(n*100)/100).toString();};
+
+function makeProblem(op){
+  var p={};
+  if(op==="add2"){p.a=rnd(13,88);p.b=rnd(13,Math.max(9,99-p.a));if(p.a+p.b>100)p.b=100-p.a;p.op="+";p.exact=p.a+p.b;p.est="addsub";p.units=true;}
+  if(op==="sub2"){p.a=rnd(40,100);p.b=rnd(11,p.a-10);p.op="−";p.exact=p.a-p.b;p.est="addsub";p.units=true;}
+  if(op==="add3"){p.a=rnd(150,880);p.b=rnd(120,Math.max(50,999-p.a));p.op="+";p.exact=p.a+p.b;p.est="addsub";p.units=true;}
+  if(op==="sub3"){p.a=rnd(400,999);p.b=rnd(120,p.a-100);p.op="−";p.exact=p.a-p.b;p.est="addsub";p.units=true;}
+  if(op==="mul1"){p.a=rnd(12,98);p.b=rnd(3,9);p.op="×";p.exact=p.a*p.b;p.est="mul";p.units=true;}
+  if(op==="mul2"){p.a=rnd(12,98);p.b=rnd(12,98);p.op="×";p.exact=p.a*p.b;p.est="mul";p.units=true;}
+  if(op==="mul32"){p.a=rnd(120,899);p.b=rnd(12,89);p.op="×";p.exact=p.a*p.b;p.est="mul";p.units=true;}
+  if(op==="div1"){p.b=rnd(3,9);p.exact=rnd(12,98);p.a=p.b*p.exact;p.op="÷";p.est="div";p.units=false;}
+  if(op==="decMul"){p.a=rnd(11,99)/10;p.b=rnd(2,9);p.op="×";p.exact=Math.round(p.a*p.b*100)/100;p.est="decMul";p.units=false;}
+  if(op==="decAdd"){p.a=rnd(10,900)/10;p.b=rnd(10,900)/10;p.op="+";p.exact=Math.round((p.a+p.b)*10)/10;p.est="decAdd";p.units=false;}
+  if(op==="decMul2"){p.a=rnd(11,99)/10;p.b=rnd(11,99)/10;p.op="×";p.exact=Math.round(p.a*p.b*100)/100;p.est="decMul2";p.units=false;}
+  p.text=fmt(p.a)+" "+p.op+" "+fmt(p.b);
+  return p;
+}
+// 公平性铁律：每个 Bug 必须被两件武器之一抓到。
+// 返回 {unit:个位可判, range:区间可判}；两件都判不了 → null（不公平，丢弃）
+function detectable(p,ans){
+  var r={unit:false,range:false};
+  if(p.units&&(Math.round(Math.abs(ans)*100))%10!==(Math.round(Math.abs(p.exact)*100))%10)r.unit=true;
+  if(p.est==="mul"){
+    var lo=Math.floor(p.a/10)*10*Math.floor(p.b/10)*10,hi=Math.ceil(p.a/10)*10*Math.ceil(p.b/10)*10;
+    if(lo===hi)hi=lo+1;
+    if(ans<lo||ans>hi)r.range=true;
+  }else if(p.est==="addsub"){
+    var rr=function(x){return Math.round(x/10)*10;},A=rr(p.a),B=rr(p.b);
+    var ap=p.op==="+"?A+B:A-B;
+    if(Math.abs(ans-ap)>15)r.range=true;
+  }else if(p.est==="div"){
+    if(Math.abs(ans-p.exact)>=p.b*5)r.range=true;
+  }else if(p.est==="decMul"||p.est==="decMul2"){
+    if(Math.abs(ans-p.exact)>=Math.max(1,Math.abs(p.exact)*0.3))r.range=true;
+  }else if(p.est==="decAdd"){
+    if(Math.abs(ans-p.exact)>=2)r.range=true;
+  }
+  if(!r.unit&&!r.range)return null;
+  return r;
+}
+function corrupt(p){
+  var bad=rng()<0.6;
+  if(!bad){p.aiAns=fmt(p.exact);p.isBug=false;p.errKind=null;p.detectedBy=null;p.detect=null;return p;}
+  var kinds=(p.est==="div")?["mag","near"]:(p.units?["mag","unit","near","far"]:["mag","dec","near"]);
+  var tries=0,ans=null,by=null,det=null;
+  while(tries<20){
+    var k=pick(kinds),cand;
+    if(k==="mag"){var m=pick([10,100,0.1]);cand=p.exact*m;if(cand===p.exact)cand=p.exact*10;}
+    else if(k==="unit"){cand=p.exact+rnd(1,9)*(rng()<0.5?-1:1);}
+    else if(k==="near"){cand=p.exact+pick([-3,-2,3,2,4,-4]);}
+    else if(k==="dec"){cand=p.exact*10;if(cand===p.exact)cand=p.exact+1;}
+    else{cand=p.exact+rnd(20,200)*(rng()<0.5?-1:1);}
+    if(cand<0)cand=Math.abs(cand);
+    cand=Math.round(cand*100)/100;
+    if(cand!==p.exact){var d=detectable(p,cand);if(d){ans=cand;by=(d.unit?"unit":"range");det=d;break;}}
+    tries++;
+  }
+  if(ans===null){ans=Math.round(p.exact*10)/100*10*10;if(ans===p.exact)ans=p.exact*10;ans=Math.round(ans*100)/100;by="range";det={unit:false,range:true};}
+  p.aiAns=fmt(ans);p.isBug=(ans!==p.exact);p.errKind=by;p.detectedBy=by;p.detect=det;
+  return p;
+}
+// ---------- 讲解 ----------
+function estText(p){
+  var s="";
+  if(p.est==="addsub"){
+    var r=function(x){return Math.round(x/10)*10;},A=r(p.a),B=r(p.b);
+    var ap=p.op==="+"?A+B:A-B;
+    s="把 "+fmt(p.a)+"≈"+A+"、"+fmt(p.b)+"≈"+B+"，结果大约在 "+ap+" 附近（"+String(Math.abs(ap)).length+" 位数）。";
+  }else if(p.est==="mul"){
+    var lo=Math.floor(p.a/10)*10*Math.floor(p.b/10)*10,hi=Math.ceil(p.a/10)*10*Math.ceil(p.b/10)*10;
+    if(lo===hi)hi=lo+1;
+    s="取整夹逼："+Math.floor(p.a/10)*10+"×"+Math.floor(p.b/10)*10+"="+lo+"，往大估 "+Math.ceil(p.a/10)*10+"×"+Math.ceil(p.b/10)*10+"="+hi+"。真实结果必在 "+lo+" ~ "+hi+"（"+String(p.exact).length+" 位数）。";
+  }else if(p.est==="div"){
+    s="想乘法逆推："+p.b+"×几十 = 被除数量级，商大概是几十这个级别。";
+  }else if(p.est==="decMul"||p.est==="decMul2"){
+    s="先看整数部分："+fmt(Math.floor(p.a))+"×"+fmt(p.b)+"≈"+fmt(Math.floor(p.a)*p.b)+"，再核对小数点位数。";
+  }else{
+    s="整数部分先加："+fmt(Math.floor(p.a))+"+"+fmt(Math.floor(p.b))+"≈"+fmt(Math.floor(p.a)+Math.floor(p.b))+"，再看小数部分。";
+  }
+  return s;
+}
+function unitText(p){
+  var ua=Math.round(p.a)%10,ub=Math.round(p.b)%10,r;
+  if(p.op==="×")r=(ua*ub)%10;if(p.op==="+")r=(ua+ub)%10;if(p.op==="−")r=((ua-ub)%10+10)%10;
+  var aiU=Math.round(Math.abs(parseFloat(p.aiAns))*100)%10;
+  return "只看个位："+ua+" "+p.op+" "+ub+" → 个位一定是 "+r+"（进位不影响个位）。小算答案的个位是 "+aiU+" → "+(r===aiU?"个位对上了，Bug 在别处。":"个位不对，当场抓获！");
+}
+// ---------- 小算表情 ----------
+var XS={el:null,state:"idle"};
+function xsSet(state,text){
+  XS.el.className="xiaosuan"+(state==="idle"?"":" "+state);
+  el("xsState").textContent=text;
+  el("xsScreen").innerHTML='ANS = <span class="xs-ans">'+S.cur.aiAns+"</span>";
+}
+// ---------- 爆炸 ----------
+function boom(){
+  sfx.explosion();
+  var layer=el("boomLayer");
+  layer.classList.remove("hidden");
+  var flash=document.createElement("div");flash.className="flash";layer.appendChild(flash);
+  var colors=["#ff9a3c","#ffd166","#c0392b","#8fa3d0","#2b6cb0"];
+  for(var i=0;i<26;i++){
+    var p=document.createElement("div");p.className="boom-p";
+    var ang=Math.random()*Math.PI*2,dist=120+Math.random()*260;
+    p.style.setProperty("--dx",(Math.cos(ang)*dist)+"px");
+    p.style.setProperty("--dy",(Math.sin(ang)*dist)+"px");
+    p.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+    p.style.background=colors[i%colors.length];
+    layer.appendChild(p);
+  }
+  XS.el.classList.add("screen-shake");
+  setTimeout(function(){layer.innerHTML="";layer.classList.add("hidden");XS.el.classList.remove("screen-shake");},900);
+}
+// ---------- 状态 ----------
+var S={grade:"g4",mode:"patrol",target:5,qn:0,total:10,combo:0,maxCombo:0,caught:0,wrongJudge:0,miss:0,toolOk:0,toolN:0,cur:null,stage:"judge",timeOverride:null};
+var TARGETS=[3,5,10,15,20];
+function bestKey(grade){return "ga_best_"+grade;}
+function getBest(grade){try{return parseInt(localStorage.getItem(bestKey(grade))||"0",10);}catch(e){return 0;}}
+function saveBest(grade,n){try{if(n>getBest(grade)){localStorage.setItem(bestKey(grade),String(n));}}catch(e){}}
+var tLeft=0,tTotal=0,tHandle=null;
+function el(id){return document.getElementById(id);}
+function startTimer(){
+  stopTimer();
+  tTotal=S.timeOverride||GRADES[S.grade].time;tLeft=tTotal;
+  var w=el("timerWrap");w.classList.remove("danger");
+  el("tfill").style.width="100%";el("tLeft").textContent=tLeft;
+  var ticked=false;
+  tHandle=setInterval(function(){
+    tLeft-=0.1;if(tLeft<0)tLeft=0;
+    el("tfill").style.width=(tLeft/tTotal*100)+"%";
+    el("tLeft").textContent=Math.ceil(tLeft);
+    if(tLeft<=5){w.classList.add("danger");if(!ticked||Math.ceil(tLeft)!==Math.ceil(tLeft+0.1)){sfx.bombTick();ticked=true;}}
+    else ticked=false;
+    if(tLeft<=0){stopTimer();onTimeout();}
+  },100);
+}
+function stopTimer(){if(tHandle){clearInterval(tHandle);tHandle=null;}}
+function onTimeout(){
+  if(S.stage!=="judge")return;
+  var p=S.cur;S.stage="feedback";S.combo=0;
+  var fb=el("fb");fb.classList.remove("hidden","good","bad","info");
+  boom();
+  xsSet("caught","💥 短路了");
+  if(p.isBug){S.miss++;fb.classList.add("bad");
+    fb.innerHTML="<span class='tag'>⏰ 轰——！超时爆炸，Bug 趁乱逃走了！</span><br>正确答案："+fmt(p.exact)+"<br>"+estText(p)+(p.units?"<br>🎯 "+unitText(p):"");
+  }else{S.wrongJudge++;fb.classList.add("info");
+    fb.innerHTML="<span class='tag'>⏰ 轰——！超时爆炸。其实小算这次算对了：</span><br>"+p.text+" = "+fmt(p.exact)+"<br>"+estText(p);
+  }
+  el("btnOk").disabled=true;el("btnBad").disabled=true;
+  if(S.mode==="streak"){S.stage="over";S.winFlag=false;el("nextBtn").textContent="查看挑战结果 →";el("nextBtn").classList.add("next-btn-streak");}
+  el("nextBtn").classList.remove("hidden");
+}
+function nextQ(){
+  S.qn++;
+  if(S.mode==="patrol"&&S.qn>S.total){finish();return;}
+  if(S.mode==="streak"&&S.combo>=S.target){challengeEnd(true);return;}
+  var ops=GRADES[S.grade].ops;
+  S.cur=corrupt(makeProblem(pick(ops)));
+  S.stage="judge";
+  el("qNo").textContent=S.mode==="streak"?("🔥 连对 "+S.combo+" / "+S.target):("第 "+S.qn+" / "+S.total+" 题");
+  el("combo").textContent="🔥 连对 "+S.combo;
+  el("expr").textContent=S.cur.text+" = ?";
+  el("aiAns").textContent=S.cur.aiAns;
+  XS.el=el("xiaosuan");xsSet("idle","等你判决");
+  el("toolArea").classList.add("hidden");
+  el("fb").classList.add("hidden");
+  el("nextBtn").classList.remove("hidden");
+  el("nextBtn").classList.remove("next-btn-streak");
+  el("nextBtn").textContent=S.mode==="streak"?"继续 →":"下一题 →";
+  el("btnOk").classList.remove("hidden");el("btnBad").classList.remove("hidden");
+  el("btnOk").disabled=false;el("btnBad").disabled=false;
+  startTimer();
+}
+function judge(said){
+  if(S.stage!=="judge")return;
+  sfx.ui();stopTimer();S.stage="tool";
+  var p=S.cur,fb=el("fb");
+  fb.classList.remove("hidden","good","bad","info");
+  el("btnOk").disabled=true;el("btnBad").disabled=true;
+  var correctSaid=(said==="ok")===(!p.isBug);
+  if(!correctSaid){
+    S.combo=0;el("combo").textContent="🔥 连对 0";
+    if(said==="ok"){S.miss++;fb.classList.add("bad");sfx.release();xsSet("caught","😑 Bug 逃走");}
+    else{S.wrongJudge++;fb.classList.add("info");sfx.wrongJudge();xsSet("happy","😄 我没错吧");}
+    fb.innerHTML="<span class='tag'>"+(said==="ok"?"🐴 放走了 Bug！小算偷笑中……":"😅 冤枉了！小算这次算对了")+"</span><br>正确答案："+fmt(p.exact)+"<br>"+estText(p)+(p.units?"<br>🎯 "+unitText(p):"");
+    if(S.mode==="streak"){S.stage="over";S.winFlag=false;el("nextBtn").textContent="查看挑战结果 →";el("nextBtn").classList.add("next-btn-streak");}
+    el("nextBtn").classList.remove("hidden");
+    return;
+  }
+  S.combo++;if(S.combo>S.maxCombo)S.maxCombo=S.combo;
+  el("combo").textContent="🔥 连对 "+S.combo;
+  if(said==="bad"){
+    sfx.grab();xsSet("caught","😱 被抓住了");
+    fb.classList.add("good");
+    fb.innerHTML="<span class='tag'>🐛 抓到了！</span>这确实是个 Bug。再用哪个工具把它钉死？";
+    el("toolArea").classList.remove("hidden");
+    var ub=el("toolUnit");
+    if(!p.units){ub.disabled=true;ub.textContent="🎯 个位检查（这题用不了）";}
+    else{ub.disabled=false;ub.textContent="🎯 个位检查";}
+  }else{
+    sfx.judgeOk();xsSet("happy","😊 这次没错");
+    fb.classList.add("good");
+    fb.innerHTML="<span class='tag'>✅ 判决正确！</span>这次小算真的算对了："+p.text+" = "+fmt(p.exact)+"。<br>"+estText(p)+(p.units?"<br>🎯 顺手个位验证："+unitText(p):"");
+    if(S.mode==="streak"&&S.combo>=S.target){S.stage="over";S.winFlag=true;el("nextBtn").textContent="领取称号 🏆";el("nextBtn").classList.add("next-btn-streak");}
+    el("nextBtn").classList.remove("hidden");
+  }
+}
+function toolChose(t){
+  if(S.stage!=="tool")return;
+  sfx.ui();S.stage="feedback";
+  var p=S.cur;S.toolN++;
+  var det=p.detect||{unit:(p.detectedBy==="unit"),range:true};
+  var ok=(t==="est")?det.range:det.unit;
+  if(ok)S.toolOk++;
+  var fb=el("fb");fb.classList.remove("good","bad","info");
+  fb.classList.add(ok?"good":"info");
+  if(ok){sfx.toolRight();xsSet("happy","😮 被钉死了");}
+  else{sfx.toolWrong();xsSet("worried","🤔 这个工具钉不死它");}
+  var head=t==="est"?"🔍 区间估算":"🎯 个位检查";
+  var body=t==="est"?estText(p):unitText(p);
+  var extra=(t==="unit"&&det.range)?"<br><br>🔍 也可用区间验证："+estText(p):"";
+  var miss=(!ok)?((t==="est")?"<br><br>⚠️ 这个答案恰好落在估算区间里，区间看不出它是错的——这种 Bug 要用 🎯 个位检查才钉得死。":"<br><br>⚠️ 这个 Bug 的个位和正确结果一样，个位检查看不出来——要用 🔍 估算区间才钉得死。"):"";
+  var tip=(det.unit&&det.range)?"<br><br>💡 这个 Bug 两件武器都能抓到——个位检查最快，区间更稳。":((p.detectedBy==="unit")?"<br><br>💡 这个 Bug 个位就露馅，个位检查最快。":"<br><br>💡 这个答案落在估算区间外——取整夹逼一眼看穿。");
+  var note=p.units?"":"<br><br>⚠️ 除法和小数没有「个位检查」这把武器——两个武器要配合就是为这个。";
+  var stampHtml=ok?"<span class='stamp'>已核实</span>":"";
+  fb.innerHTML=stampHtml+"<span class='tag'>"+head+"</span><br>"+body+extra+miss+tip+note+"<br><br>正确答案："+fmt(p.exact);
+  S.caught++;
+  if(S.mode==="streak"&&S.combo>=S.target){S.stage="over";S.winFlag=true;el("nextBtn").textContent="领取称号 🏆";el("nextBtn").classList.add("next-btn-streak");}
+  else if(S.mode==="streak"&&S.combo>0&&S.combo%3===0){sfx.comboUp();}
+  el("nextBtn").classList.remove("hidden");
+}
+function rankName(c){
+  if(c>=9&&S.wrongJudge===0&&S.miss===0)return "🏆 首席抓Bug官";
+  if(c>=7)return "🎖️ 估算侦探";
+  if(c>=4)return "🎖️ 入门侦探";
+  return "🎓 见习记录员";
+}
+function finish(){
+  stopTimer();
+  el("play").classList.add("hidden");
+  el("done").classList.remove("hidden");
+  el("sCaught").textContent=S.caught+" 个";
+  el("sWrongJudge").textContent=S.wrongJudge+" 次";
+  el("sMiss").textContent=S.miss+" 个";
+  el("sTool").textContent=(S.toolN?Math.round(S.toolOk/S.toolN*100):100)+"%";
+  el("sSeed").textContent="#"+SEED;
+  el("doneRank").textContent=rankName(S.caught)+(S.maxCombo>=5?"（最长连对 "+S.maxCombo+"）":"");
+  var tips=[];
+  if(S.miss>0)tips.push("放走了 "+S.miss+" 个 Bug：下次先问自己——答案应该是几位数？");
+  if(S.wrongJudge>0)tips.push("冤枉了小算 "+S.wrongJudge+" 次：判之前先用区间估一遍再下结论。");
+  if(S.toolN>0&&S.toolOk<S.toolN)tips.push("工具选择准确率 "+Math.round(S.toolOk/S.toolN*100)+"%：错得离谱用区间，个位露馅用个位。");
+  tips.push("侦探信条：先估范围，再看个位——「粗心」从此藏不住。");
+  el("coachTip").textContent="教练笔记："+tips.join(" ");
+  sfx.win();
+}
+function challengeEnd(win){
+  stopTimer();
+  saveBest(S.grade,Math.max(getBest(S.grade),S.maxCombo));
+  el("play").classList.add("hidden");
+  el("done").classList.remove("hidden");
+  el("doneTitle").textContent=win?"🏆 连对挑战达成！":"💥 连对挑战中断";
+  el("sCaught").textContent=S.caught+" 个";
+  el("sWrongJudge").textContent=S.wrongJudge+" 次";
+  el("sMiss").textContent=S.miss+" 个";
+  el("sTool").textContent=(S.toolN?Math.round(S.toolOk/S.toolN*100):100)+"%";
+  el("sSeed").textContent="#"+SEED;
+  var nextT=TARGETS[TARGETS.indexOf(S.target)+1];
+  el("doneRank").textContent=win?("🔥 "+S.target+" 连对达成！"+(nextT?"下一级目标："+nextT+" 连对":"已是最高级，宇宙无敌")):("最高连对 "+S.maxCombo+" / 目标 "+S.target+(nextT?" · 也可先从 "+Math.max(3,S.target-2)+" 连对找回手感":""));
+  var tips=[];
+  if(S.wrongJudge>0)tips.push("冤枉了小算 "+S.wrongJudge+" 次：先估量级再下结论。");
+  if(S.miss>0)tips.push("有 Bug 被放走：倒计时结束前先问——答案该是几位数？");
+  tips.push(win?("敢不敢直接挑战 "+(nextT||S.target)+" 连对？"):("你达成过 "+getBest(S.grade)+" 连对，记录在等你刷新。"));
+  el("coachTip").textContent="教练笔记："+tips.join(" ");
+  el("againBtn").textContent=win?"再来一轮（同目标）":"再挑战一次";
+  if(win)sfx.win();else sfx.fail();
+}
+// ---------- 开始一轮 ----------
+function startRound(){
+  sfx.ui();
+  var v=parseInt(el("seedInput").value,10);
+  if(!v||v<1){ v=Math.floor(Math.random()*899999)+100000; el("seedInput").value=v; }
+  SEED=v; srand(v);
+  S.qn=0;S.combo=0;S.maxCombo=0;S.caught=0;S.wrongJudge=0;S.miss=0;S.toolOk=0;S.toolN=0;
+  if(S.mode==="patrol"){S.total=10;S.timeOverride=null;}
+  else{S.total=9999;S.timeOverride=null;}
+  el("setup").classList.add("hidden");el("done").classList.add("hidden");
+  el("play").classList.remove("hidden");el("about").classList.remove("hidden");
+  el("seedTag").textContent="种子 #"+SEED;
+  XS.el=el("xiaosuan");
+  nextQ();
+}
+// ---------- UI ----------
+function renderGrades(){
+  var g=el("grades");g.innerHTML="";
+  Object.keys(GRADES).forEach(function(k){
+    var b=document.createElement("button");
+    b.className="grade-btn"+(S.grade===k?" on":"");
+    var best=getBest(k);
+    b.innerHTML=GRADES[k].name+(best>=3?" <span class='done'>✓"+best+"连对</span>":"")+"<small>"+GRADES[k].desc+" · 每题 "+GRADES[k].time+"s</small>";
+    b.onclick=function(){sfx.ui();S.grade=k;renderGrades();};
+    g.appendChild(b);
+  });
+}
+function renderMode(){
+  var m=el("modeGrid");m.innerHTML="";
+  [["patrol","🚔 执勤模式"],["streak","🔥 连对挑战"]].forEach(function(x){
+    var b=document.createElement("button");
+    b.className="grade-btn"+(S.mode===x[0]?" on":"");
+    b.innerHTML=x[1]+"<small>"+(x[0]==="patrol"?"10 题一轮":"连对不停，断了就中断")+"</small>";
+    b.onclick=function(){sfx.ui();S.mode=x[0];renderMode();};
+    m.appendChild(b);
+  });
+  var tw=el("targetWrap");
+  if(S.mode==="streak"){
+    tw.classList.remove("hidden");
+    var best=getBest(S.grade);
+    var tg=el("targetGrid");tg.innerHTML="";
+    TARGETS.forEach(function(n){
+      var achieved=best>=n;
+      var b=document.createElement("button");
+      b.className="grade-btn"+(S.target===n?" on":"");
+      b.innerHTML=(achieved?"✓ ":"")+n+" 连对";
+      b.onclick=function(){sfx.ui();S.target=n;renderMode();};
+      tg.appendChild(b);
+    });
+    el("startBtn").textContent="开始挑战（连对 "+S.target+"）";
+  }else{
+    tw.classList.add("hidden");
+    el("startBtn").textContent="开始执勤（10 题一轮）";
+  }
+}
+// ---------- 绑定 ----------
+el("btnOk").onclick=function(){judge("ok");};
+el("btnBad").onclick=function(){judge("bad");};
+el("toolEst").onclick=function(){toolChose("est");};
+el("toolUnit").onclick=function(){toolChose("unit");};
+el("nextBtn").onclick=function(){if(S.stage==="over"){challengeEnd(S.winFlag);}else{nextQ();}};
+el("startBtn").onclick=startRound;
+el("againBtn").onclick=startRound;
+el("backBtn").onclick=function(){el("done").classList.add("hidden");el("about").classList.add("hidden");el("setup").classList.remove("hidden");};
+el("muteBtn").onclick=function(){
+  unlock();setMuted(!isMuted());
+  el("muteBtn").textContent=isMuted()?"🔇":"🔊";
+};
+document.addEventListener("pointerdown",function(){unlock();sfx.ui();},{once:false});
+// 种子：支持链接 ?seed=123456 直达同一局
+try{
+  var urlSeed=parseInt(new URLSearchParams(location.search).get("seed"),10);
+  if(urlSeed&&urlSeed>=1){ el("seedInput").value=urlSeed; el("seedInput").placeholder="链接带来的种子 "+urlSeed; }
+}catch(e){}
+el("seedRoll").onclick=function(){ sfx.ui(); el("seedInput").value=Math.floor(Math.random()*899999)+100000; };
+el("copyLinkBtn").onclick=function(){
+  sfx.ui();
+  var u=location.origin+location.pathname+"?seed="+SEED;
+  var ok=function(){ el("copyLinkBtn").textContent="✅ 已复制，去粘贴给同学"; };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(ok,function(){ window.prompt("复制下面的链接发给同学：",u); }); }
+  else{ window.prompt("复制下面的链接发给同学：",u); }
+};
+renderGrades();
+renderMode();
+</script>
+</body>
+</html>

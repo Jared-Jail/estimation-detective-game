@@ -1,0 +1,5 @@
+﻿{
+  "title": "Estimation Detective Agency",
+  "subtitle": "Catch the calculator AI's bugs - with number sense, not hard calculation",
+  "goal": "Catch the bugs in calculator AI XiaoSuan's answers: estimate the magnitude first with rounding ranges, then verify the last digit. To win, you must actually use the estimation methods you are learning."
+}
