@@ -156,6 +156,7 @@ header .sub{color:var(--mut);font-size:13px;margin-top:6px;line-height:1.6;}
       </div>
     </div>
     <div id="fb" class="fb hidden"></div>
+    <button class="bigbtn btn-gray hidden" id="doubleBtn" style="margin-top:10px;"></button>
     <button class="bigbtn btn-gray hidden" id="nextBtn">下一题 →</button>
   </div>
 
@@ -224,11 +225,16 @@ function makeProblem(op){
   p.text=fmt(p.a)+" "+p.op+" "+fmt(p.b);
   return p;
 }
+// 尾数：去掉无效末尾零后取最后一位（65→"5"，6.5→"5"，370→"0"）
+function lastDigitOf(x){
+  var s=Math.abs(x).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
+  return s.charAt(s.length-1);
+}
 // 公平性铁律：每个 Bug 必须被两件武器之一抓到。
 // 返回 {unit:个位可判, range:区间可判}；两件都判不了 → null（不公平，丢弃）
 function detectable(p,ans){
   var r={unit:false,range:false};
-  if(p.units&&(Math.round(Math.abs(ans)*100))%10!==(Math.round(Math.abs(p.exact)*100))%10)r.unit=true;
+  if(p.units&&lastDigitOf(ans)!==lastDigitOf(p.exact))r.unit=true;
   if(p.est==="mul"){
     var lo=Math.floor(p.a/10)*10*Math.floor(p.b/10)*10,hi=Math.ceil(p.a/10)*10*Math.ceil(p.b/10)*10;
     if(lo===hi)hi=lo+1;
@@ -291,7 +297,7 @@ function estText(p){
 function unitText(p){
   var ua=Math.round(p.a)%10,ub=Math.round(p.b)%10,r;
   if(p.op==="×")r=(ua*ub)%10;if(p.op==="+")r=(ua+ub)%10;if(p.op==="−")r=((ua-ub)%10+10)%10;
-  var aiU=Math.round(Math.abs(parseFloat(p.aiAns))*100)%10;
+  var aiU=lastDigitOf(parseFloat(p.aiAns));
   return "只看个位："+ua+" "+p.op+" "+ub+" → 个位一定是 "+r+"（进位不影响个位）。小算答案的个位是 "+aiU+" → "+(r===aiU?"个位对上了，Bug 在别处。":"个位不对，当场抓获！");
 }
 // ---------- 小算表情 ----------
@@ -360,6 +366,7 @@ function onTimeout(){
   el("nextBtn").classList.remove("hidden");
 }
 function nextQ(){
+  el("doubleBtn").classList.add("hidden");
   S.qn++;
   if(S.mode==="patrol"&&S.qn>S.total){finish();return;}
   if(S.mode==="streak"&&S.combo>=S.target){challengeEnd(true);return;}
@@ -429,11 +436,20 @@ function toolChose(t){
   var body=t==="est"?estText(p):unitText(p);
   var extra=(t==="unit"&&det.range)?"<br><br>🔍 也可用区间验证："+estText(p):"";
   var miss=(!ok)?((t==="est")?"<br><br>⚠️ 这个答案恰好落在估算区间里，区间看不出它是错的——这种 Bug 要用 🎯 个位检查才钉得死。":"<br><br>⚠️ 这个 Bug 的个位和正确结果一样，个位检查看不出来——要用 🔍 估算区间才钉得死。"):"";
-  var tip=(det.unit&&det.range)?"<br><br>💡 这个 Bug 两件武器都能抓到——个位检查最快，区间更稳。":((p.detectedBy==="unit")?"<br><br>💡 这个 Bug 个位就露馅，个位检查最快。":"<br><br>💡 这个答案落在估算区间外——取整夹逼一眼看穿。");
+  var tip=(det.unit&&det.range)?"<br><br>💡 这个 Bug 两件武器都能抓到——选哪个都算核实成功。想更稳，点下面的「双重核实」再验一件。":((p.detectedBy==="unit")?"<br><br>💡 这个 Bug 个位就露馅，个位检查最快。":"<br><br>💡 这个答案落在估算区间外——取整夹逼一眼看穿。");
   var note=p.units?"":"<br><br>⚠️ 除法和小数没有「个位检查」这把武器——两个武器要配合就是为这个。";
   var stampHtml=ok?"<span class='stamp'>已核实</span>":"";
   fb.innerHTML=stampHtml+"<span class='tag'>"+head+"</span><br>"+body+extra+miss+tip+note+"<br><br>正确答案："+fmt(p.exact);
   S.caught++;
+  var other=(t==="est")?"unit":"est";
+  var dbl=el("doubleBtn");
+  if(other==="est"||p.units){
+    dbl.classList.remove("hidden");
+    dbl.textContent=(other==="est")?"🔍 双重核实：再用估算区间验一次":"🎯 双重核实：再用个位检查验一次";
+    dbl.dataset.first=t;
+  }else{
+    dbl.classList.add("hidden");
+  }
   if(S.mode==="streak"&&S.combo>=S.target){S.stage="over";S.winFlag=true;el("nextBtn").textContent="领取称号 🏆";el("nextBtn").classList.add("next-btn-streak");}
   else if(S.mode==="streak"&&S.combo>0&&S.combo%3===0){sfx.comboUp();}
   el("nextBtn").classList.remove("hidden");
@@ -543,6 +559,21 @@ el("btnOk").onclick=function(){judge("ok");};
 el("btnBad").onclick=function(){judge("bad");};
 el("toolEst").onclick=function(){toolChose("est");};
 el("toolUnit").onclick=function(){toolChose("unit");};
+el("doubleBtn").onclick=function(){
+  if(S.stage!=="feedback")return;
+  sfx.ui();
+  var p=S.cur;
+  var det=p.detect||{unit:(p.detectedBy==="unit"),range:true};
+  var t2=(el("doubleBtn").dataset.first==="est")?"unit":"est";
+  var ok2=(t2==="est")?det.range:det.unit;
+  var head=t2==="est"?"🔍 双重核实 · 估算区间":"🎯 双重核实 · 个位检查";
+  var body=t2==="est"?estText(p):unitText(p);
+  var stamp=ok2?"<span class='stamp'>双保险已核实</span>":"<span class='stamp' style='background:#5b6b7c;'>这件武器此题用不上</span>";
+  var msg=ok2?"第二件武器同样钉死了这个 Bug——两道证据，铁案。":"这题另一件武器恰好看不出来——这正是两件武器要配合的原因。";
+  el("fb").innerHTML=stamp+"<span class='tag'>"+head+"</span><br>"+body+"<br><br>"+msg+"<br><br>正确答案："+fmt(p.exact);
+  el("doubleBtn").classList.add("hidden");
+  sfx.stamp();
+};
 el("nextBtn").onclick=function(){if(S.stage==="over"){challengeEnd(S.winFlag);}else{nextQ();}};
 el("startBtn").onclick=startRound;
 el("againBtn").onclick=startRound;
