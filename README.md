@@ -8,13 +8,13 @@
 
 打开就能玩，不需要安装，也不需要注册。点「开始玩」直接进入。
 
-| 游戏 | 练什么 · 怎么玩 | 试玩 |
+| 试玩 | 游戏名 | 练什么 · 怎么玩 |
 | --- | --- | --- |
-| 🕵️ 估算侦探社 | **数感与估算**。计算器 AI 的答案里混进了错误，用估算区间和个位检查判断对错。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/估算侦探/) |
-| 🐼 熊猫餐厅 | **英语单词拼写**。小动物只吃拼写正确的食物，按字母顺序喂对，单词收进词典库。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/熊猫餐厅/game/) |
-| ⚒️ 造字小工坊 | **汉字结构与笔画**。把笔画块拖到正确位置，字就变成一个新字。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/造字小工坊/game/) |
-| 🍬 单词变形消消乐 | **单词变形与词性**。找出同一个词的不同形式，凑齐一组消除。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/单词变形消消乐/game/) |
-| 🔫 三角洲 · 简算突击 | **简便运算选规律**。每发子弹一道算式，先判断该用哪条简算规律再开枪。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/简算突击/game/) |
+| [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/估算侦探/) | 🕵️ 估算侦探社 | **数感与估算**。计算器 AI 的答案里混进了错误，用估算区间和个位检查判断对错。 |
+| [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/熊猫餐厅/game/) | 🐼 熊猫餐厅 | **英语单词拼写**。小动物只吃拼写正确的食物，按字母顺序喂对，单词收进词典库。 |
+| [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/造字小工坊/game/) | ⚒️ 造字小工坊 | **汉字结构与笔画**。把笔画块拖到正确位置，字就变成一个新字。 |
+| [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/单词变形消消乐/game/) | 🍬 单词变形消消乐 | **单词变形与词性**。找出同一个词的不同形式，凑齐一组消除。 |
+| [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/简算突击/game/) | 🔫 三角洲 · 简算突击 | **简便运算选规律**。每发子弹一道算式，先判断该用哪条简算规律再开枪。 |
 
 ## 什么是学习化游戏
 
