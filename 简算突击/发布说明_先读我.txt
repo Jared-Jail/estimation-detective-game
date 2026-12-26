@@ -1,0 +1,22 @@
+GitHub 发布说明（给同事 · 两分钟版）
+
+【这是一个完整游戏：三角洲·简算突击 v0.2.1】
+- game/index.html —— 打开就是游戏本体（自足单文件，不依赖任何其他文件，断网也能玩）
+- 玩法：选靶区（四档，备注年级）→ 选连射发数 → 每发子弹一道算式，四个方法靶四选一射击，射完公布中靶数
+
+【发布到 GitHub Pages · 四步】
+1. 登录 GitHub，右上角 + → New repository → 仓库名如 jiansuan-snipe，选 Public，创建；
+2. 仓库页点 uploading an existing file（或 Add file → Upload files），把本文件夹里「所有文件和子文件夹」拖进去（保持 game/ 等目录结构），点 Commit changes；
+3. 仓库页 → Settings → 左侧 Pages → Branch 选 main（或 master）→ 目录选 / (root) → Save；
+4. 等 1-2 分钟刷新，出链接：https://你的用户名.github.io/jiansuan-snipe/
+   游戏入口在 /game/index.html（链接后面加 /game/index.html 直达）。
+
+【其他文件是什么】
+- ga.json / requirements.json —— AGX(GameHub) 提交所需的产品元数据与需求契约
+- LICENSE —— MIT 开源许可（Public 仓库即公开，署名：迷宫蓝少年社会学院）
+- game/i18n/ —— 双语题名（AGX 提交要求）
+- design/ + qa/ —— 设计档案与 99 题验算记录（验收证据）
+
+【两个注意】
+- 每次换文件后等 1-2 分钟再刷新，Pages 有缓存延迟；
+- 手机也能玩（触摸=瞄准+射击），适合直接把链接发家长。
