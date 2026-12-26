@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>熊猫餐厅 · 单词喂食记</title>
+<style>
+:root{--ink:#3b2f2a;--red:#d64541;--red-dark:#b23a36;--cream:#fff6e8;--wood:#7a4a24;--wood-light:#9a6335;--mut:#8b7d6f;--line:#e5d4b8;--gold:#ffc94a;--green:#4e8a4a;}
+*{box-sizing:border-box;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#5b3a20 0,#6e4a28 120px,var(--cream) 120px);color:var(--ink);margin:0;padding:0 14px 26px;}
+.wrap{max-width:640px;margin:0 auto;}
+/* 红白格子雨棚 */
+.awning{margin:0 -14px;height:56px;background:repeating-linear-gradient(90deg,var(--red) 0 34px,#fff6e8 34px 68px);border-bottom:5px solid var(--red-dark);border-radius:0 0 50% 50%/0 0 14px 14px;box-shadow:0 6px 14px rgba(0,0,0,.25);}
+.awning-inner{max-width:640px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:center;}
+.signboard{background:linear-gradient(180deg,#8a5a2b,#6e441f);border:3px solid #5a3416;border-radius:12px;padding:8px 26px;box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);}
+.signboard h1{font-size:22px;color:var(--gold);margin:0;letter-spacing:3px;text-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap;}
+.signboard h1 .seal{background:var(--gold);color:var(--wood);font-size:11px;padding:1px 7px;border-radius:5px;vertical-align:middle;margin-left:8px;letter-spacing:0;text-shadow:none;}
+.mute-btn{position:fixed;top:10px;right:12px;background:#fff;border:2px solid var(--line);border-radius:12px;font-size:17px;padding:5px 11px;cursor:pointer;z-index:50;}
+.card{background:#fffdf8;border:2px solid var(--wood-light);border-radius:16px;padding:16px 16px 20px;margin-top:16px;box-shadow:0 6px 16px rgba(60,40,10,.15);}
+.hidden{display:none!important;}
+.bigbtn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;font-family:inherit;margin-top:12px;transition:transform .12s;text-shadow:0 1px 0 rgba(0,0,0,.25);}
+.bigbtn:active{transform:scale(.98);}
+.btn-red{background:linear-gradient(180deg,#e05a54,var(--red-dark));}
+.btn-green{background:linear-gradient(180deg,#59a055,#4e8a4a);}
+.btn-blue{background:linear-gradient(180deg,#4a7ca0,#3d6e8f);}
+.btn-gray{background:linear-gradient(180deg,#9c9284,#847a6c);}
+.q-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px;}
+/* 迎宾屏 */
+.panda-welcome{text-align:center;padding:6px 0 2px;}
+.panda{font-size:96px;line-height:1.15;display:inline-block;animation:bob 2.4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.welcome-speech{background:#fff;border:2px solid var(--wood-light);border-radius:14px;padding:12px 16px;font-size:15px;line-height:2;margin-top:10px;text-align:left;position:relative;}
+.welcome-speech::before{content:"🐼";position:absolute;top:-30px;left:18px;font-size:34px;}
+.rules-title{font-weight:bold;color:var(--red);margin-bottom:4px;}
+.rules{background:#fbf7ec;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:13px;line-height:2;color:#4a4237;}
+/* 游戏台 */
+.q-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px;}
+.table{position:relative;margin:6px auto 0;max-width:420px;}
+.plate{width:min(260px,80vw);height:min(260px,80vw);margin:0 auto;background:radial-gradient(circle at 50% 42%,#fffef9 0 62%,#f4efe4 63% 78%,#e9e2d2 79% 82%,transparent 82%);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 10px 24px rgba(80,50,10,.22),inset 0 0 0 6px rgba(255,255,255,.6);}
+.animal{font-size:104px;line-height:1.15;transition:transform .2s;}
+.animal.eat{transform:scale(1.14) rotate(-5deg);}
+.animal.refuse{animation:shake .45s ease-in-out;}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,0) rotate(-4deg)}50%{transform:translate(7px,0) rotate(4deg)}75%{transform:translate(-5px,0)}}
+.bubble{display:inline-block;background:var(--ink);color:#fff6e8;border-radius:14px;padding:6px 16px;font-size:14px;min-height:32px;margin-top:8px;}
+.slots{display:flex;justify-content:center;gap:10px;margin:12px 0 4px;}
+.slot{width:54px;height:54px;border:2.5px dashed #cbb996;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:#cbb996;background:#fff;border-style:dashed;}
+.slot.filled{border-style:solid;border-color:var(--green);background:#eef6e9;color:var(--green);animation:slotin .3s ease-out;}
+@keyframes slotin{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.food-name{text-align:center;font-size:13px;color:var(--mut);margin-top:4px;}
+/* 菜单板食物架 */
+.menu-board{margin-top:14px;background:linear-gradient(180deg,#3f3226,#2e251c);border:5px solid var(--wood);border-radius:14px;padding:14px 10px 16px;box-shadow:inset 0 0 0 2px rgba(255,201,74,.25),0 6px 14px rgba(0,0,0,.3);}
+.menu-title{text-align:center;font-size:12.5px;color:var(--gold);letter-spacing:4px;margin-bottom:10px;}
+.food-shelf{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.food{position:relative;width:66px;height:66px;border-radius:14px;background:var(--cream);border:2px solid var(--wood-light);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:transform .12s,border-color .12s,box-shadow .12s;}
+.food:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 6px 14px rgba(0,0,0,.3);}
+.food:active{transform:scale(.93);}
+.food .femoji{font-size:28px;line-height:1.1;}
+.food .fletter{position:absolute;top:-9px;right:-9px;width:26px;height:26px;background:var(--gold);color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:bold;box-shadow:0 2px 5px rgba(0,0,0,.25);}
+.food.hinted{animation:hintglow 1s ease-in-out 3;border-color:var(--gold);}
+@keyframes hintglow{0%,100%{box-shadow:0 0 4px 0 rgba(255,201,74,.4)}50%{box-shadow:0 0 22px 9px rgba(255,201,74,.85)}}
+.food.eaten{animation:foodeat .5s ease-in forwards;}
+@keyframes foodeat{0%{transform:scale(1);opacity:1}100%{transform:scale(0) translateY(-60px);opacity:0}}
+.reading{text-align:center;margin-top:8px;font-size:15px;}
+.reading b{color:var(--red);font-size:18px;}
+.dictbar{font-size:12.5px;color:var(--mut);text-align:center;margin-top:8px;}
+.summary{text-align:center;}
+.summary h2{margin:0 0 10px;}
+.dict-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:12px 0;}
+.dict-cell{background:#fffdf8;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;}
+.dict-cell .da{font-size:34px;}
+.dict-cell .dw{font-size:14px;font-weight:bold;color:var(--blue);font-family:"Comic Sans MS","PingFang SC",sans-serif;}
+.dict-cell .dw.cn{color:var(--mut);font-size:11.5px;font-weight:normal;}
+.dict-cell.empty{opacity:.45;}
+.title-chip{display:inline-block;background:#fff3d6;border:1.5px solid var(--gold);color:var(--wood);border-radius:20px;padding:6px 20px;font-weight:bold;font-size:15px;margin:10px 0 4px;}
+.footer-tip{font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.9;text-align:left;background:#fbf7ec;border-radius:10px;padding:10px 14px;}
+</style>
+</head>
+<body>
+<div class="awning"><div class="awning-inner"><div class="signboard"><h1>🐼 熊猫餐厅<span class="seal">单词喂食记</span></h1></div></div></div>
+<button id="muteBtn" class="mute-btn" title="静音开关">🔊</button>
+<div class="wrap">
+
+  <div class="card" id="welcome">
+    <div class="panda-welcome">
+      <div class="panda">🐼</div>
+      <div class="welcome-speech">
+        <div class="rules-title">熊猫老板说：</div>
+        大家好，我是熊猫餐厅的老板！🐼 这里接待<b>各类动物客人</b>——小猫、小狗、小猪……它们个个挑食：<b>只吃「拼写正确」的食物</b>！<br><br>
+        <div class="rules">
+          <div class="rules-title">· 本店规矩 ·</div>
+          1️⃣ 每位客人会点自己的食物，身上有 <b>3-4 个字母空位</b>；<br>
+          2️⃣ 从下面菜单板里<b>点选</b>带字母的食物喂给它——<b>字母顺序必须和单词一样</b>；<br>
+          3️⃣ 喂对一整只，客人吃饱，就住进你的<b>「我的词典库」</b>📖；<br>
+          4️⃣ 喂错它会摇头提醒你——别急，看提示再来！<br><br>
+          今天的 10 位客人都已预订，老板我看好你！开门营业！🔔
+        </div>
+      </div>
+      <button class="bigbtn btn-red" id="startBtn">开门营业（接待 10 位客人）</button>
+      <button class="bigbtn btn-gray" id="dictBtn">📖 我的词典库</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="play">
+    <div class="q-meta"><span id="qNo">客人 1 / 10</span><span id="dictCount">📖 词典库 0/10</span></div>
+    <div class="table">
+      <div class="plate">
+        <div class="animal" id="animalBox">🐱</div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><div class="bubble" id="bubble">我饿了～</div></div>
+      <div class="slots" id="slots"></div>
+      <div class="food-name" id="foodName">它想吃：鱼 🐟</div>
+    </div>
+    <div class="menu-board">
+      <div class="menu-title">—— 今 日 菜 单 ——</div>
+      <div class="food-shelf" id="shelf"></div>
+    </div>
+    <div class="reading hidden" id="reading"></div>
+    <div class="dictbar" id="dictbar"></div>
+    <button class="bigbtn btn-gray hidden" id="nextBtn">下一位客人 →</button>
+  </div>
+
+  <div class="card summary hidden" id="dictView">
+    <h2 style="font-size:20px;margin:0 0 4px;">📖 我的词典库</h2>
+    <div class="dict-grid" id="dictGrid"></div>
+    <div class="title-chip" id="dictRank"></div>
+    <button class="bigbtn btn-gray" id="backSetupBtn">返回餐厅</button>
+  </div>
+
+  <div class="card summary hidden" id="done">
+    <h2 id="doneTitle">🎉 打烊啦！10 位客人都吃饱了！</h2>
+    <div class="dict-grid" id="doneGrid"></div>
+    <div class="title-chip">📖 词典库 10/10 · 熊猫餐厅金牌店员</div>
+    <button class="bigbtn btn-red" id="againBtn">明天再开门</button>
+    <button class="bigbtn btn-gray" id="dictBtn2">📖 翻翻词典库</button>
+    <div class="footer-tip">今天你学会了 10 个动物单词的拼写。明天小动物们还会再来——试试不看提示，能不能一次喂对！</div>
+  </div>
+</div>
+<script>
+// ---------- 音效（内置 Web Audio） ----------
+let actx=null,master=null,muted=false;
+function unlock(){ if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); master=actx.createGain(); master.gain.value=0.5; master.connect(actx.destination);} if(actx.state==='suspended')actx.resume(); }
+function setMuted(m){ muted=m; if(master)master.gain.value=m?0:0.5; }
+function isMuted(){ return muted; }
+function tone(freq,dur,opt){ if(!actx||muted)return; opt=opt||{}; const t=actx.currentTime+(opt.at||0);
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=opt.type||'sine'; o.frequency.setValueAtTime(freq,t);
+  if(opt.slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*opt.slide),t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(opt.vol||0.3,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.02); }
+function noiseSfx(dur,opt){ if(!actx||muted)return; opt=opt||{}; const t=actx.currentTime+(opt.at||0);
+  const buf=actx.createBuffer(1,Math.floor(actx.sampleRate*dur),actx.sampleRate);
+  const d=buf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
+  const src=actx.createBufferSource(); src.buffer=buf;
+  const f=actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=opt.freq||900;
+  const g=actx.createGain(); g.gain.value=opt.vol||0.4;
+  src.connect(f); f.connect(g); g.connect(master); src.start(t); }
+const jit=()=>1+(Math.random()*0.05-0.025);
+const sfx={
+  ui(){tone(900*jit(),0.04,{type:'square',vol:0.05});},
+  chomp(){noiseSfx(0.08,{vol:0.4,freq:1200}); tone(320,0.09,{type:'triangle',vol:0.2}); tone(520,0.1,{type:'triangle',vol:0.16,at:0.09});},
+  refuse(){tone(260,0.22,{type:'sawtooth',vol:0.09,slide:0.75}); tone(200,0.18,{type:'sawtooth',vol:0.07,at:0.2});},
+  letter(){tone(700*jit(),0.09,{vol:0.14}); tone(950*jit(),0.12,{vol:0.12,at:0.08});},
+  doorbell(){tone(1318,0.18,{vol:0.14}); tone(1568,0.25,{vol:0.14,at:0.15});},
+  wordDone(){[523,659,784,1046].forEach((f,i)=>tone(f*jit(),0.16,{vol:0.15,at:i*0.09}));},
+  win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f*jit(),0.3,{type:'triangle',vol:0.2,at:i*0.11}));},
+};
+function speak(text){
+  try{ if(!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=0.65;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+// ---------- 词库登记表（加新动物照格式加一行即可） ----------
+var WORDS=[
+ {animal:"🐱",cn:"小猫",word:"CAT",food:"🐟",foodName:"鱼"},
+ {animal:"🐶",cn:"小狗",word:"DOG",food:"🦴",foodName:"骨头"},
+ {animal:"🐷",cn:"小猪",word:"PIG",food:"🍎",foodName:"苹果"},
+ {animal:"🦊",cn:"狐狸",word:"FOX",food:"🍇",foodName:"葡萄"},
+ {animal:"🐔",cn:"母鸡",word:"HEN",food:"🌽",foodName:"玉米"},
+ {animal:"🐮",cn:"奶牛",word:"COW",food:"🌿",foodName:"青草"},
+ {animal:"🦆",cn:"鸭子",word:"DUCK",food:"🍞",foodName:"面包"},
+ {animal:"🐝",cn:"蜜蜂",word:"BEE",food:"🌸",foodName:"花朵"},
+ {animal:"🐸",cn:"青蛙",word:"FROG",food:"🐛",foodName:"虫子"},
+ {animal:"🦁",cn:"狮子",word:"LION",food:"🥩",foodName:"肉排"}
+];
+var DECOY_LETTERS="BCDEFGHIJKLMNOPQQRSTUVWXZ".split("");
+var S={qn:0,progress:0,cur:null,wrongCount:0,made:0,stage:"idle"};
+var collected=[];
+try{ collected=JSON.parse(localStorage.getItem("pandacanteen_dict")||"[]"); }catch(e){ collected=[]; }
+function saveDict(){ try{ localStorage.setItem("pandacanteen_dict",JSON.stringify(collected)); }catch(e){} }
+function el(id){ return document.getElementById(id); }
+function shuffle(a){ var x=a.slice(); for(var i=x.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=x[i]; x[i]=x[j]; x[j]=t; } return x; }
+function renderDict(gridId){
+  var g=el(gridId); g.innerHTML="";
+  WORDS.forEach(function(w){
+    var has=collected.indexOf(w.word)>=0;
+    var c=document.createElement("div");
+    c.className="dict-cell"+(has?"":" empty");
+    c.innerHTML="<div class='da'>"+(has?w.animal:"❓")+"</div><div class='dw'>"+(has?w.word:"? ? ?")+"</div><div class='dw cn'>"+(has?w.cn:"未收集")+"</div>";
+    g.appendChild(c);
+  });
+}
+function showDict(){
+  renderDict("dictGrid");
+  el("dictRank").textContent="已收集 "+collected.length+" / "+WORDS.length+" · "+(collected.length>=10?"词典库大满贯！":(collected.length>=5?"过半啦，继续！":"刚开始，加油！"));
+  el("dictView").classList.remove("hidden");
+  el("welcome").classList.add("hidden"); el("play").classList.add("hidden"); el("done").classList.add("hidden");
+}
+// ---------- 流程 ----------
+function startRound(){
+  sfx.doorbell();
+  S.qn=0; S.made=0;
+  el("welcome").classList.add("hidden"); el("done").classList.add("hidden"); el("dictView").classList.add("hidden");
+  el("play").classList.remove("hidden");
+  nextAnimal();
+}
+function nextAnimal(){
+  if(S.qn>=WORDS.length){ finish(); return; }
+  S.qn++; S.progress=0; S.wrongCount=0;
+  S.cur=WORDS[S.qn-1];
+  el("qNo").textContent="客人 "+S.qn+" / "+WORDS.length;
+  el("dictCount").textContent="📖 词典库 "+collected.length+"/"+WORDS.length;
+  el("dictbar").textContent="";
+  el("reading").classList.add("hidden");
+  el("nextBtn").classList.add("hidden");
+  el("animalBox").textContent=S.cur.animal;
+  el("animalBox").className="animal";
+  setBubble(S.cur.cn+"来啦！我想吃"+S.cur.foodName+"～");
+  el("foodName").textContent="它想吃："+S.cur.foodName+" "+S.cur.food;
+  renderSlots();
+  buildShelf();
+  S.stage="pick";
+}
+function renderSlots(){
+  var box=el("slots"); box.innerHTML="";
+  for(var i=0;i<S.cur.word.length;i++){
+    var s=document.createElement("div");
+    s.className="slot"+(i<S.progress?" filled":"");
+    s.textContent=(i<S.progress)?S.cur.word.charAt(i):"_";
+    box.appendChild(s);
+  }
+}
+function setBubble(t){ el("bubble").textContent=t; }
+function buildShelf(){
+  var shelf=el("shelf"); shelf.innerHTML="";
+  var word=S.cur.word;
+  var needed=word.split("");
+  var decoyCount=Math.max(4,Math.min(7,word.length+3));
+  var decoys=[];
+  var pool=shuffle(DECOY_LETTERS.filter(function(L){return word.indexOf(L)<0;}));
+  for(var i=0;i<decoyCount&&i<pool.length;i++) decoys.push(pool[i]);
+  var letters=shuffle(needed.concat(decoys));
+  letters.forEach(function(L){
+    var f=document.createElement("div");
+    f.className="food";
+    f.innerHTML="<div class='femoji'>"+S.cur.food+"</div><div class='fletter'>"+L+"</div>";
+    f.dataset.letter=L;
+    f.onclick=function(){ feed(L,f); };
+    shelf.appendChild(f);
+  });
+}
+function feed(L,f){
+  if(S.stage!=="pick")return;
+  unlock();
+  var need=S.cur.word.charAt(S.progress);
+  if(L===need){
+    S.stage="feeding";
+    f.classList.add("eaten");
+    sfx.chomp();
+    setTimeout(function(){
+      S.progress++;
+      sfx.letter();
+      renderSlots();
+      el("animalBox").className="animal eat";
+      setTimeout(function(){ el("animalBox").className="animal"; },350);
+      if(S.progress>=S.cur.word.length){
+        wordDone();
+      }else{
+        S.stage="pick";
+        setBubble("好吃！下一个字母是——");
+      }
+    },420);
+  }else{
+    S.stage="refusing";
+    S.wrongCount++;
+    sfx.refuse();
+    var a=el("animalBox");
+    a.className="animal refuse";
+    setTimeout(function(){ a.className="animal"; },500);
+    if(S.wrongCount===1){
+      setBubble("摇头！我想吃的是字母「"+need+"」哦～");
+    }else{
+      setBubble("看！我要的就是它！👉");
+      var shelfFoods=el("shelf").children;
+      for(var i=0;i<shelfFoods.length;i++){
+        if(shelfFoods[i].dataset.letter===need){ shelfFoods[i].classList.add("hinted"); }
+      }
+    }
+    S.stage="pick";
+  }
+}
+function wordDone(){
+  sfx.wordDone();
+  setBubble("太好吃啦！我饱了～");
+  var w=S.cur;
+  if(collected.indexOf(w.word)<0){ collected.push(w.word); saveDict(); }
+  el("dictCount").textContent="📖 词典库 "+collected.length+"/"+WORDS.length;
+  var rd=el("reading");
+  rd.classList.remove("hidden");
+  rd.innerHTML="<div class='reading'>拼对啦：<b>"+w.word.split("").join(" - ")+"</b> · "+w.word+" "+w.cn+"！<span class='dictbar'>🔊 正在朗读……</span></div>";
+  speak(w.word.split("").join(", ")+". "+w.word+"! ");
+  S.made++;
+  el("dictbar").textContent="📖 已进入词典库！";
+  setTimeout(function(){
+    if(S.qn>=WORDS.length){ finish(); }
+    else{ el("nextBtn").classList.remove("hidden"); el("nextBtn").textContent="下一位客人 →"; }
+  },1600);
+}
+function finish(){
+  el("play").classList.add("hidden");
+  el("done").classList.remove("hidden");
+  renderDict("doneGrid");
+  sfx.win();
+  speak("You finished all ten animals! Great job!");
+}
+// ---------- 绑定 ----------
+el("startBtn").onclick=startRound;
+el("againBtn").onclick=startRound;
+el("dictBtn").onclick=function(){ sfx.ui(); showDict(); };
+el("dictBtn2").onclick=function(){ sfx.ui(); showDict(); };
+el("backSetupBtn").onclick=function(){ sfx.ui(); el("dictView").classList.add("hidden"); el("welcome").classList.remove("hidden"); };
+el("nextBtn").onclick=function(){ sfx.ui(); nextAnimal(); };
+el("muteBtn").onclick=function(){ unlock(); setMuted(!isMuted()); el("muteBtn").textContent=isMuted()?"🔇":"🔊"; };
+document.addEventListener("pointerdown",function(){unlock();},{once:false});
+</script>
+</body>
+</html>

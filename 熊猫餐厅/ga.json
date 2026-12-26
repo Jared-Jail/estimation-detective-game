@@ -1,0 +1,30 @@
+{
+  "id": "animalwords",
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "title": "熊猫餐厅",
+  "title_en": "Panda Canteen",
+  "subtitle": "熊猫老板只招待拼写正确的客人",
+  "tagline": "Feed each animal its favorite food with the letters in the right order, and collect them all in your dictionary.",
+  "domain": "动物英文单词拼写：字母识别、字母顺序、词形-读音联结",
+  "knowledgeGoal": "通过给动物喂「带字母的食物」并按顺序拼出单词，建立 6-8 岁儿童对动物英文单词拼写与字母顺序的敏感度，联结词形与读音。",
+  "material": "动物英文单词（animal words）：10 个 3-4 字母动物词（CAT/DOG/PIG/FOX/HEN/COW/DUCK/BEE/FROG/LION），喂食配对机制，按 6-8 岁识字量设计。",
+  "genre": "word-spelling feeding game",
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 8,
+  "entry": "game/index.html",
+  "version": "0.2.0",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n"
+  },
+  "engine": "plain"
+}
