@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>造字小工坊 · 点笔版</title>
+<style>
+:root{--paper:#f7f2e7;--ink:#2b2724;--red:#c53d2e;--wood:#8a5a2b;--mut:#7a7266;--line:#e0d6c2;}
+*{box-sizing:border-box;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);margin:0;padding:26px 14px;}
+.wrap{max-width:680px;margin:0 auto;}
+header{position:relative;text-align:center;margin-bottom:12px;}
+h1{font-size:26px;margin:0;letter-spacing:2px;}
+h1 .seal{display:inline-block;background:var(--red);color:#fff;font-size:13px;padding:2px 7px;border-radius:5px;vertical-align:middle;margin-left:8px;letter-spacing:0;}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.8;margin-top:6px;}
+.badge{display:inline-block;background:#efe6d2;border:1px solid var(--line);border-radius:20px;padding:3px 14px;font-size:12px;color:var(--mut);margin-top:8px;}
+.card{background:#fffdf8;border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 22px;margin-top:14px;box-shadow:0 3px 10px rgba(60,45,20,.06);}
+.hidden{display:none!important;}
+.rules{background:#fbf7ec;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.9;color:#4a4237;}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:6px;}
+.grade-btn{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;font-size:15.5px;font-weight:bold;cursor:pointer;color:var(--ink);font-family:inherit;transition:transform .12s,border-color .12s;}
+.grade-btn small{display:block;font-size:11.5px;font-weight:normal;color:var(--mut);margin-top:4px;}
+.grade-btn.on{border-color:var(--red);background:#fdf0ec;box-shadow:0 0 0 1.5px var(--red) inset;}
+.grade-btn:active{transform:scale(.97);}
+.bigbtn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;font-family:inherit;margin-top:12px;transition:transform .12s;}
+.bigbtn:active{transform:scale(.98);}
+.btn-blue{background:#3d6e8f;}.btn-gray{background:#8d8577;}
+.warn{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.8;text-align:center;}
+.mute-btn{position:absolute;top:0;right:0;background:#fff;border:1.5px solid var(--line);border-radius:10px;font-size:16px;padding:5px 10px;cursor:pointer;}
+.q-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px;}
+.playarea{position:relative;}
+.stage{position:relative;width:min(300px,86vw);height:min(300px,86vw);margin:6px auto 0;background:#fbf7ec;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;}
+.stage.glow{box-shadow:0 0 0 4px #ffd76e,0 0 34px 8px rgba(255,191,62,.55);border-color:#ffbf3e;}
+.stage.dragover{border-color:var(--wood);background:#fdf8ec;}
+.base-char{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Kaiti SC","KaiTi","STKaiti",serif;font-weight:bold;font-size:calc(min(300px,86vw)*.62);color:var(--ink);line-height:1;transition:opacity .3s,transform .3s;}
+.base-char.out{opacity:0;transform:scale(.6);}
+.new-char{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Kaiti SC","KaiTi","STKaiti",serif;font-weight:bold;font-size:calc(min(300px,86vw)*.62);color:var(--red);line-height:1;animation:charpop .5s ease-out;text-shadow:0 0 18px rgba(255,191,62,.8);}
+@keyframes charpop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.eye{position:absolute;top:34%;width:11%;height:9%;background:#fff;border:2px solid var(--ink);border-radius:50%;z-index:5;animation:lookaround 3.2s ease-in-out infinite;transition:opacity .3s;}
+.eye.l{left:31%;}.eye.r{left:52%;}
+.eye .pupil{position:absolute;top:28%;left:30%;width:42%;height:42%;background:var(--ink);border-radius:50%;animation:pupilmove 3.2s ease-in-out infinite;}
+@keyframes lookaround{0%,100%{transform:translate(0,0)}20%{transform:translate(-14%,4%)}45%{transform:translate(14%,-6%)}70%{transform:translate(8%,6%)}}
+@keyframes pupilmove{0%,100%{transform:translate(0,0)}20%{transform:translate(-28%,10%)}45%{transform:translate(30%,-12%)}70%{transform:translate(16%,14%)}}
+.eye.smile{animation:none;border:none;border-bottom:3px solid var(--ink);height:7%;background:transparent;border-radius:0;transform:translateY(30%);}
+.eye.smile .pupil{display:none;}
+.bubble{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#f7f2e7;border-radius:14px;padding:5px 14px;font-size:13px;white-space:nowrap;z-index:6;transition:opacity .3s;}
+.bubble::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--ink);border-bottom:none;}
+.target-chip{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;border-radius:10px;padding:4px 10px;font-size:12.5px;z-index:7;}
+.stroke-anim{position:absolute;transform-origin:center;animation:strokein .35s ease-out forwards;z-index:4;}
+@keyframes strokein{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.stroke-anim.gray{animation:grayfade .8s ease-out forwards;}
+@keyframes grayfade{0%{opacity:.85}100%{opacity:0}}
+.token-dock{margin-top:14px;}
+#tokenRow{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;min-height:62px;}
+.token-dock .label{font-size:12.5px;color:var(--mut);margin-bottom:8px;}
+.token-dock .label b{color:var(--red);}
+.token{display:inline-block;width:58px;height:58px;background:var(--red);border-radius:10px;cursor:grab;touch-action:none;position:relative;box-shadow:0 4px 10px rgba(197,61,46,.4);transition:box-shadow .15s;user-select:none;}
+.token:active{cursor:grabbing;box-shadow:0 8px 18px rgba(197,61,46,.55);}
+.token.flying{position:fixed;z-index:999;pointer-events:none;transition:none;}
+.token .shape{position:absolute;inset:14px;background:#fff;border-radius:3px;}
+.token .shape.h{height:12px;top:23px;}
+.token .shape.v{width:12px;left:23px;}
+.token .shape.d{width:16px;height:16px;top:21px;left:21px;border-radius:50%;}
+.token .shape.p{width:12px;height:34px;top:12px;left:23px;transform:rotate(32deg);}
+.token.returning{transition:left .25s ease-out,top .25s ease-out;}
+.reading-panel{text-align:center;margin-top:10px;}
+.reading-panel .pr{font-size:16px;}
+.reading-panel .pr b{color:var(--red);font-size:19px;}
+.reading-panel .word{font-size:13.5px;color:var(--mut);margin-top:2px;}
+.again-panel{text-align:center;margin-top:10px;}
+.again-q{font-size:15px;font-weight:bold;}
+.again-count{font-size:12.5px;color:var(--mut);margin-top:3px;}
+.again-btns{display:flex;gap:10px;margin-top:10px;}
+.again-btns .bigbtn{margin-top:0;}
+.continue{background:var(--red);}
+.nextbase{background:#6a5bb0;}
+.stat-row{display:flex;justify-content:space-between;font-size:14.5px;padding:7px 6px;border-bottom:1px dashed var(--line);}
+.summary{text-align:center;}
+.summary h2{margin:0 0 12px;}
+.title-chip{display:inline-block;background:#efe6d2;border:1.5px solid var(--wood);color:var(--wood);border-radius:20px;padding:6px 20px;font-weight:bold;font-size:16px;margin:14px 0 4px;}
+.footer-tip{font-size:12.5px;color:var(--mut);margin-top:14px;line-height:1.9;text-align:left;background:#fbf7ec;border-radius:10px;padding:10px 14px;}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:99;animation:confall 1.6s ease-in forwards;}
+@keyframes confall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(105vh) rotate(720deg);opacity:.6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚒️ 造字小工坊<span class="seal">点笔版</span></h1>
+    <button id="muteBtn" class="mute-btn" title="静音开关">🔊</button>
+    <div class="sub">每个字都活着，眨着眼睛说：<b>「我想变形…」</b><br>把下面的<b>笔画块拖到字上</b>——放对位置，字就发光变形！</div>
+    <div class="badge">造字小工坊 · 学徒考核进行中</div>
+  </header>
+
+  <div class="card" id="setup">
+    <div style="font-weight:bold;margin-bottom:8px;">工匠守则</div>
+    <div class="rules">
+      1️⃣ 屏幕上的字想变形——右上角是它的目标。<br>
+      2️⃣ 看下方的<b>笔画块</b>和提示（比如「下面加一横」），<b>按住笔画块拖到字上</b>松手。<br>
+      3️⃣ 放对位置：发光变形，biu-gon！放错了：灰笔提醒，笔画块自己回家——再来！<br>
+      4️⃣ 会变的字有好多副面孔：变完一个它还会说「我还能变 N 种！」——要不要继续，你说了算。
+    </div>
+    <div style="font-weight:bold;margin:14px 0 4px;">选工坊难度（年龄）</div>
+    <div class="choice-grid" id="grades"></div>
+    <button class="bigbtn btn-blue" id="startBtn" style="margin-top:14px;">开工！（10 个字一轮）</button>
+    <div class="warn">没有倒计时——字等着你。挑战是：<b>每一笔都一次放准</b>。</div>
+  </div>
+
+  <div class="card hidden" id="play">
+    <div class="q-meta"><span id="qNo">第 1 / 10 字</span><span id="hitTag">🎯 首点命中 -</span></div>
+    <div class="playarea">
+      <div class="stage" id="stage">
+        <div class="bubble" id="bubble">我想变形…</div>
+        <div class="target-chip" id="targetChip">变成「电」</div>
+        <div class="base-char" id="charBox">日</div>
+        <div class="eye l" id="eyeL"><div class="pupil"></div></div>
+        <div class="eye r" id="eyeR"><div class="pupil"></div></div>
+      </div>
+      <div class="token-dock" id="tokenDock">
+        <div class="label">选对笔画块，拖到字上 · 提示：<b id="hintText"></b></div>
+        <div id="tokenRow"></div>
+      </div>
+      <div id="fb" class="reading-panel hidden"></div>
+      <div id="againPanel" class="again-panel hidden">
+        <div class="again-q" id="againQ">还想变吗？</div>
+        <div class="again-count" id="againCount"></div>
+        <div class="again-btns">
+          <button class="bigbtn continue" id="btnContinue">🔁 继续变！</button>
+          <button class="bigbtn nextbase" id="btnNext">➡️ 下一个字</button>
+        </div>
+      </div>
+      <button class="bigbtn btn-gray hidden" id="nextBtn">下一个字 →</button>
+    </div>
+  </div>
+
+  <div class="card summary hidden" id="done">
+    <h2 id="doneTitle">本轮收工！</h2>
+    <div class="stat-row"><span>造出的新字</span><b id="sMade"></b></div>
+    <div class="stat-row"><span>变遍的字</span><b id="sFull"></b></div>
+    <div class="stat-row"><span>首放命中率</span><b id="sHit"></b></div>
+    <div class="stat-row"><span>总放置次数</span><b id="sTaps"></b></div>
+    <div class="title-chip" id="doneRank"></div>
+    <button class="bigbtn btn-blue" id="againBtn">再开工一轮</button>
+    <button class="bigbtn btn-gray" id="backBtn">返回调整难度</button>
+    <div class="footer-tip" id="coachTip"></div>
+  </div>
+</div>
+<script>
+// ---------- Web Audio 合成音效（内置，无外部文件） ----------
+let actx = null, master = null, muted = false;
+function unlock() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+}
+function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.5; }
+function isMuted() { return muted; }
+function tone(freq, dur, opt) {
+  if (!actx || muted) return;
+  opt = opt || {};
+  const t = actx.currentTime + (opt.at || 0);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = opt.type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (opt.slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * opt.slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(opt.vol || 0.3, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noiseSfx(dur, opt) {
+  if (!actx || muted) return;
+  opt = opt || {};
+  const t = actx.currentTime + (opt.at || 0);
+  const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opt.freq || 900;
+  const g = actx.createGain(); g.gain.value = opt.vol || 0.4;
+  src.connect(f); f.connect(g); g.connect(master); src.start(t);
+}
+const jitter = () => 1 + (Math.random() * 0.06 - 0.03);
+const sfx = {
+  ui() { tone(900 * jitter(), 0.04, { type: 'square', vol: 0.05 }); },
+  toolRight() { tone(784 * jitter(), 0.1, { vol: 0.15 }); tone(1046 * jitter(), 0.14, { vol: 0.13, at: 0.08 }); },
+  toolWrong() { tone(300 * jitter(), 0.18, { vol: 0.12, slide: 0.8 }); },
+  missZone() { tone(300, 0.12, { vol: 0.09, slide: 0.85 }); },
+  bombTick() { tone(1150 * jitter(), 0.04, { type: 'square', vol: 0.07 }); },
+  comboUp() { [659, 830, 988].forEach((f, i) => tone(f * jitter(), 0.1, { vol: 0.12, at: i * 0.055 })); },
+  win() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f * jitter(), 0.32, { type: 'triangle', vol: 0.2, at: i * 0.12 })); },
+  fail() { [392, 370, 349, 262].forEach((f, i) => tone(f * jitter(), 0.4, { type: 'triangle', vol: 0.18, at: i * 0.15 })); },
+  transform() { tone(500, 0.16, { vol: 0.18, slide: 2.2 }); tone(900, 0.14, { vol: 0.14, at: 0.1 }); tone(1350, 0.22, { type: 'triangle', vol: 0.15, at: 0.18 }); tone(1800, 0.18, { vol: 0.1, at: 0.22 }); },
+  done() { [523, 659, 784, 1046].forEach((f, i) => tone(f * jitter(), 0.18, { vol: 0.14, at: i * 0.09 })); },
+};
+
+// ---------- 字库：base → 档位 + 全部加一笔结果（zone: 九宫0-8；sk: h横/v竖/d点/p撇） ----------
+var BASES={
+ "十":{t:1,adds:[{c:"土",zone:7,sk:"h",s:"下面加一横",p:"tǔ",w:"土地"},{c:"干",zone:1,sk:"h",s:"上面加一横",p:"gān",w:"干净"},{c:"千",zone:1,sk:"p",s:"上面加一撇",p:"qiān",w:"千里"}]},
+ "人":{t:1,adds:[{c:"大",zone:1,sk:"h",s:"上面加一横",p:"dà",w:"大小"},{c:"个",zone:5,sk:"v",s:"右边加一竖",p:"gè",w:"个人"}]},
+ "大":{t:1,adds:[{c:"太",zone:8,sk:"d",s:"右下加一点",p:"tài",w:"太阳"},{c:"犬",zone:5,sk:"d",s:"右上加一点",p:"quǎn",w:"小狗"}]},
+ "口":{t:1,adds:[{c:"中",zone:4,sk:"v",s:"中间加一竖",p:"zhōng",w:"中间"},{c:"日",zone:4,sk:"h",s:"里面加一横",p:"rì",w:"生日"}]},
+ "了":{t:1,adds:[{c:"子",zone:1,sk:"h",s:"上面加一横",p:"zǐ",w:"孩子"}]},
+ "一":{t:1,adds:[{c:"二",zone:7,sk:"h",s:"下面再加一横",p:"èr",w:"二人"},{c:"十",zone:4,sk:"v",s:"中间加一竖",p:"shí",w:"十个"},{c:"七",zone:5,sk:"v",s:"右边加一竖弯钩",p:"qī",w:"七个"},{c:"丁",zone:5,sk:"v",s:"右下加一竖钩",p:"dīng",w:"园丁"}]},
+ "万":{t:1,adds:[{c:"方",zone:2,sk:"d",s:"右上角加一点",p:"fāng",w:"方向"}]},
+ "又":{t:2,adds:[{c:"叉",zone:4,sk:"d",s:"中间加一点",p:"chā",w:"叉子"}]},
+ "刀":{t:2,adds:[{c:"刃",zone:4,sk:"d",s:"撇上加一点",p:"rèn",w:"刀刃"}]},
+ "九":{t:2,adds:[{c:"丸",zone:5,sk:"d",s:"右上角加一点",p:"wán",w:"药丸"}]},
+ "乌":{t:2,adds:[{c:"鸟",zone:2,sk:"d",s:"右上角加一点",p:"niǎo",w:"小鸟"}]},
+ "免":{t:2,adds:[{c:"兔",zone:8,sk:"d",s:"右下角加一点",p:"tù",w:"兔子"}]},
+ "尸":{t:2,adds:[{c:"户",zone:1,sk:"d",s:"上面加一点",p:"hù",w:"户口"}]},
+ "止":{t:2,adds:[{c:"正",zone:1,sk:"h",s:"上面加一横",p:"zhèng",w:"正气"}]},
+ "厂":{t:2,adds:[{c:"广",zone:2,sk:"d",s:"上面加一点",p:"guǎng",w:"广场"}]},
+ "心":{t:2,adds:[{c:"必",zone:1,sk:"p",s:"上面加一撇",p:"bì",w:"必须"}]},
+ "米":{t:2,adds:[{c:"来",zone:1,sk:"h",s:"上面加一横",p:"lái",w:"来去"}]},
+ "白":{t:2,adds:[{c:"百",zone:1,sk:"h",s:"上面加一横",p:"bǎi",w:"一百"},{c:"自",zone:4,sk:"h",s:"里面加一横",p:"zì",w:"自己"}]},
+ "木":{t:2,adds:[{c:"本",zone:7,sk:"h",s:"下面加一横",p:"běn",w:"本书"},{c:"术",zone:5,sk:"d",s:"右上加一点",p:"shù",w:"算术"},{c:"禾",zone:0,sk:"p",s:"左上加一撇",p:"hé",w:"禾苗"},{c:"末",zone:1,sk:"h",s:"上面加一横（长横）",p:"mò",w:"周末"},{c:"未",zone:1,sk:"h",s:"上面加一横（短横）",p:"wèi",w:"未来"}]},
+ "田":{t:3,adds:[{c:"由",zone:4,sk:"v",s:"中间竖向上出头",p:"yóu",w:"理由"},{c:"甲",zone:4,sk:"v",s:"中间竖向下出头",p:"jiǎ",w:"甲鱼"},{c:"申",zone:4,sk:"v",s:"中间竖上下都出头",p:"shēn",w:"申请"}]},
+ "月":{t:3,adds:[{c:"用",zone:4,sk:"v",s:"中间加一竖",p:"yòng",w:"有用"}]},
+ "牛":{t:3,adds:[{c:"生",zone:0,sk:"p",s:"左上加一撇",p:"shēng",w:"学生"}]},
+ "立":{t:3,adds:[{c:"产",zone:1,sk:"p",s:"上面加一撇",p:"chǎn",w:"产品"}]},
+ "王":{t:3,adds:[{c:"主",zone:1,sk:"d",s:"上面加一点",p:"zhǔ",w:"主人"},{c:"玉",zone:8,sk:"d",s:"右下加一点",p:"yù",w:"宝玉"},{c:"丰",zone:4,sk:"v",s:"中间竖向上出头",p:"fēng",w:"丰收"}]},
+ "日":{t:3,adds:[{c:"目",zone:4,sk:"h",s:"里面加一横",p:"mù",w:"目光"},{c:"白",zone:0,sk:"p",s:"左上加一撇",p:"bái",w:"白色"},{c:"田",zone:4,sk:"v",s:"中间加一竖",p:"tián",w:"田地"},{c:"由",zone:4,sk:"v",s:"中间竖向上出头",p:"yóu",w:"理由"},{c:"甲",zone:4,sk:"v",s:"中间竖向下出头",p:"jiǎ",w:"甲鱼"},{c:"申",zone:4,sk:"v",s:"中间竖上下都出头",p:"shēn",w:"申请"},{c:"电",zone:4,sk:"v",s:"中间竖弯钩向下",p:"diàn",w:"电灯"},{c:"旦",zone:7,sk:"h",s:"下面加一横",p:"dàn",w:"元旦"},{c:"旧",zone:3,sk:"v",s:"左边加一竖",p:"jiù",w:"旧书"}]}
+};
+var TIERS={
+ t1:{name:"① 6-7岁 · 独体字起步",desc:"十大人口了万一又刀九"},
+ t2:{name:"② 7-8岁 · 进阶工坊",desc:"乌鸟免兔刀刃心必米白木"},
+ t3:{name:"③ 8-9岁 · 多解家族挑战",desc:"日字九兄弟 · 田由甲申 · 木王全家族"}
+};
+var BUBBLES=["我想变形…","来一笔试试！","我要变成什么好呢…","笔画块借你用！"];
+var S={tier:"t1",qn:0,base:null,target:null,doneAdds:[],made:0,fullCount:0,firstOK:0,basesCompleted:0,attempts:0,firstTapHit:false,stage:"idle"};
+function el(id){return document.getElementById(id);}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function tierBases(tier){return Object.keys(BASES).filter(function(k){return BASES[k].t===Number(tier.charAt(1));});}
+// ---------- 渲染 ----------
+function renderGrades(){
+  var g=el("grades");g.innerHTML="";
+  Object.keys(TIERS).forEach(function(k){
+    var b=document.createElement("button");
+    b.className="grade-btn"+(S.tier===k?" on":"");
+    b.innerHTML=TIERS[k].name+"<small>"+TIERS[k].desc+"</small>";
+    b.onclick=function(){sfx.ui();S.tier=k;renderGrades();};
+    g.appendChild(b);
+  });
+}
+function setBubble(text){
+  el("bubble").textContent=text;
+}
+function eyes(mode){
+  var L=el("eyeL"),R=el("eyeR");
+  [L,R].forEach(function(e,i){
+    e.className="eye "+(i===0?"l":"r")+(mode==="smile"?" smile":"");
+    var p=e.querySelector(".pupil");
+    if(p)p.style.animationPlayState=(mode==="smile")?"paused":"running";
+    e.style.animationPlayState=(mode==="smile")?"paused":"running";
+    e.style.opacity="1";
+  });
+}
+function eyesGone(){[el("eyeL"),el("eyeR")].forEach(function(e){e.style.opacity="0";});}
+function drawStroke(sk,xPct,yPct,color,gray){
+  var st=el("stage"),w=st.clientWidth,s=Math.max(30,w*0.14);
+  var d=document.createElement("div");
+  d.className="stroke-anim"+(gray?" gray":"");
+  d.style.position="absolute";
+  d.style.left=(xPct-s/2)+"%";d.style.top=(yPct-s/2)+"%";
+  var bw=s,bh=s;
+  if(sk==="h"){bh=Math.max(6,s*0.16);}
+  if(sk==="v"){bw=Math.max(6,s*0.16);}
+  if(sk==="d"){bw=Math.max(8,s*0.24);bh=bw;}
+  if(sk==="p"){d.style.transform="rotate(32deg)";bw=Math.max(6,s*0.3);bh=s;}
+  d.style.width=bw+"px";d.style.height=bh+"px";
+  d.style.background=color;d.style.borderRadius=(sk==="d"?"50%":"4px");
+  st.appendChild(d);
+  if(gray)setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},800);
+}
+function skName(sk){return {h:"横",v:"竖",d:"点",p:"撇"}[sk]||sk;}
+function speakChar(ch,word){
+  try{
+    if(!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(ch+"，"+word);
+    u.lang="zh-CN";u.rate=0.75;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+var tokens=[];
+function buildTokens(targetSk){
+  document.querySelectorAll(".token.flying").forEach(function(n){n.remove();});
+  var row=el("tokenRow");row.innerHTML="";
+  tokens=[];
+  var kinds=["h","v","d","p"].filter(function(k){return k!==targetSk;});
+  var set=shuffle(shuffle(kinds).slice(0,3).concat([targetSk]));
+  set.forEach(function(sk){
+    var t=document.createElement("div");
+    t.className="token";
+    var sh=document.createElement("div");
+    sh.className="shape "+sk;
+    t.appendChild(sh);
+    attachDrag(t,sk);
+    el("tokenRow").appendChild(t);
+    tokens.push({sk:sk,el:t});
+  });
+}
+function resetTokens(){
+  tokens.forEach(function(t){
+    t.el.classList.remove("flying","returning");
+    t.el.style.position="";t.el.style.left="";t.el.style.top="";t.el.style.zIndex="";t.el.style.opacity="1";
+    el("tokenRow").appendChild(t.el);
+  });
+}
+// ---------- 流程 ----------
+var roundBases=[];
+function startRound(){
+  sfx.ui();
+  var pool=shuffle(tierBases(S.tier));
+  roundBases=pool.slice(0,10);
+  S.qn=0;S.made=0;S.fullCount=0;S.firstOK=0;S.basesCompleted=0;S.attempts=0;
+  el("setup").classList.add("hidden");el("done").classList.add("hidden");
+  el("play").classList.remove("hidden");
+  nextBase();
+}
+function nextBase(){
+  if(S.qn>=roundBases.length){finish();return;}
+  S.qn++;
+  S.base=roundBases[S.qn-1];
+  S.doneAdds=[];
+  el("qNo").textContent="第 "+S.qn+" / "+roundBases.length+" 字";
+  el("hitTag").textContent="🎯 首放命中 "+(S.basesCompleted?Math.round(S.firstOK/S.basesCompleted*100)+"%":"-");
+  el("fb").classList.add("hidden");
+  el("againPanel").classList.add("hidden");
+  el("nextBtn").classList.add("hidden");
+  var stage=el("stage");
+  stage.classList.remove("glow");
+  var oldNew=stage.querySelector(".new-char");
+  if(oldNew)oldNew.remove();
+  var cb=el("charBox");
+  cb.textContent=S.base;cb.className="base-char";cb.style.display="flex";
+  eyes("idle");
+  setBubble(BUBBLES[Math.floor(Math.random()*BUBBLES.length)]);
+  resetTokens();
+  nextTarget(true);
+}
+function nextTarget(first){
+  var B=BASES[S.base];
+  var remaining=B.adds.filter(function(a){return S.doneAdds.indexOf(a.c)<0;});
+  if(remaining.length===0){fullCelebrate();return;}
+  S.target=remaining[0];
+  el("targetChip").classList.remove("hidden");
+  el("targetChip").textContent="变成「"+S.target.c+"」";
+  el("charBox").style.display="flex";
+  eyes("idle");
+  setBubble(first?"我想变形…":"这次我想变成「"+S.target.c+"」！");
+  el("hintText").textContent="「"+S.target.s+"」";
+  el("tokenDock").classList.remove("hidden");
+  buildTokens(S.target.sk);
+  if(first)S.firstTapHit=true;
+  S.stage="pick";
+}
+function dropZone(clientX,clientY){
+  var r=el("stage").getBoundingClientRect();
+  var M=60;
+  if(clientX<r.left-M||clientX>r.right+M||clientY<r.top-M||clientY>r.bottom+M)return null;
+  clientX=Math.min(Math.max(clientX,r.left+2),r.right-2);
+  clientY=Math.min(Math.max(clientY,r.top+2),r.bottom-2);
+  var x=(clientX-r.left)/r.width, y=(clientY-r.top)/r.height;
+  var col=Math.min(2,Math.max(0,Math.floor(x*3)));
+  var row=Math.min(2,Math.max(0,Math.floor(y*3)));
+  return {zone:row*3+col, xPct:x*100, yPct:y*100};
+}
+function onDrop(cx,cy,sk,elT,z){
+  if(S.stage!=="pick"){resetTokens();return;}
+  S.attempts++;
+  var B=BASES[S.base];
+  var remaining=B.adds.filter(function(a){return S.doneAdds.indexOf(a.c)<0;});
+  if(!z){
+    sfx.missZone();
+    setBubble("笔画块要拖到字的身上哦！");
+    S.firstTapHit=false;
+    resetTokens();
+    return;
+  }
+  if(remaining.length===0){fullCelebrate();return;}
+  var match=null,bestD=99;
+  for(var i=0;i<remaining.length;i++){
+    var a=remaining[i];
+    if(a.sk!==sk)continue;
+    var dr=Math.abs(Math.floor(a.zone/3)-Math.floor(z.zone/3));
+    var dc=Math.abs(a.zone%3-z.zone%3);
+    var d=Math.max(dr,dc);
+    if(d<=1&&d<bestD){match=a;bestD=d;}
+  }
+  if(!match){
+    sfx.missZone();
+    drawStroke(sk,z.xPct,z.yPct,"#b7ab96",true);
+    var opts=remaining.map(function(a){return skName(a.sk)+"（"+a.s+"）→「"+a.c+"」";}).join("；");
+    setBubble("这个位置放「"+skName(sk)+"」变不出新字。还能变的："+opts+"。");
+    S.firstTapHit=false;
+    resetTokens();
+    return;
+  }
+  var p=match;
+  S.stage="morph";
+  if(S.firstTapHit)S.firstOK++;
+  S.basesCompleted++;
+  elT.remove();
+  el("tokenDock").classList.add("hidden");
+  drawStroke(p.sk,z.xPct,z.yPct,"var(--red)",false);
+  sfx.transform();
+  setBubble("变——！✨ 你造出了「"+p.c+"」！");
+  setTimeout(function(){
+    el("stage").classList.add("glow");
+    eyesGone();
+    var cb=el("charBox");
+    cb.className="base-char out";
+    var nc=document.createElement("div");
+    nc.className="new-char";nc.textContent=p.c;
+    el("stage").appendChild(nc);
+    eyes("smile");
+    var made=el("fb");
+    made.classList.remove("hidden");
+    made.innerHTML="<div class='pr'>「"+p.c+"」读作 <b>"+p.p+"</b> <button id='replayBtn' style='font-size:13px;padding:3px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;'>🔊 再听一遍</button></div><div class='word'>组词：<b>"+p.w+"</b> · 加的是「"+p.s+"」</div>";
+    var rb=el("replayBtn");
+    if(rb)rb.onclick=function(){sfx.ui();speakChar(p.c,p.w);};
+    speakChar(p.c,p.w);
+    S.made++;S.doneAdds.push(p.c);
+    var remaining2=B.adds.filter(function(a){return S.doneAdds.indexOf(a.c)<0;});
+    setTimeout(function(){
+      if(remaining2.length>0){
+        el("againQ").textContent="还想变吗？";
+        el("againCount").textContent="「"+S.base+"」还能变 "+remaining2.length+" 种样子"+(remaining2.length===1?"——就差最后一种了！":"");
+        el("btnContinue").textContent="🔁 继续变！（建议变成「"+remaining2[0].c+"」）";
+        el("againPanel").classList.remove("hidden");
+      }else{
+        fullCelebrate();
+      }
+    },1400);
+  },600);
+}
+// ---------- 笔画块拖拽（window 级监听，鼠标+触摸通用；修复捕获失效问题） ----------
+var activeDrag=null;
+function attachDrag(t,sk){
+  var elT=t;
+  elT.addEventListener("pointerdown",function(e){
+    if(S.stage!=="pick"||activeDrag)return;
+    e.preventDefault();
+    activeDrag={sk:sk,elT:elT};
+    elT.classList.add("flying");
+    document.body.appendChild(elT);
+    moveToken(elT,e.clientX,e.clientY);
+    sfx.ui();
+  });
+}
+window.addEventListener("pointermove",function(e){
+  if(!activeDrag)return;
+  moveToken(activeDrag.elT,e.clientX,e.clientY);
+  var z=dropZone(e.clientX,e.clientY);
+  el("stage").classList.toggle("dragover",!!z);
+});
+window.addEventListener("pointerup",function(e){
+  if(!activeDrag)return;
+  var d=activeDrag;activeDrag=null;
+  d.elT.classList.remove("flying");
+  var z=dropZone(e.clientX,e.clientY);
+  onDrop(e.clientX,e.clientY,d.sk,d.elT,z);
+});
+function moveToken(elT,cx,cy){ elT.style.left=(cx-29)+"px"; elT.style.top=(cy-29)+"px"; }
+function fullCelebrate(){
+  S.fullCount++;
+  sfx.done();
+  eyes("smile");
+  setBubble("我被你变遍了！🎉");
+  el("targetChip").classList.add("hidden");
+  el("tokenDock").classList.add("hidden");
+  for(var i=0;i<24;i++){
+    var c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=(8+Math.random()*84)+"%";
+    c.style.background=["#c53d2e","#ffbf3e","#4e8a4a","#3d6e8f","#c07a2d"][i%5];
+    c.style.animationDelay=(Math.random()*0.4)+"s";
+    document.body.appendChild(c);
+    (function(node){setTimeout(function(){node.remove();},2100);})(c);
+  }
+  el("fb").classList.remove("hidden");
+  el("fb").innerHTML="<div class='pr' style='color:var(--wood);'>「"+S.base+"」被你变遍了！全家族入库 🏆</div>";
+  el("againPanel").classList.add("hidden");
+  el("nextBtn").classList.remove("hidden");
+  el("nextBtn").textContent="下一个字 →";
+  S.stage="between";
+}
+function finish(){
+  el("play").classList.add("hidden");
+  el("done").classList.remove("hidden");
+  var hit=S.basesCompleted?Math.round(S.firstOK/S.basesCompleted*100):100;
+  el("sMade").textContent=S.made+" 个";
+  el("sFull").textContent=S.fullCount+" 个";
+  el("sHit").textContent=hit+"%";
+  el("sTaps").textContent=S.attempts+" 次";
+  var rank=hit>=85?"🏆 造字大师":(hit>=65?"🎖️ 造字师傅":(hit>=45?"🎖️ 识字工匠":"🎓 见习小工徒"));
+  el("doneRank").textContent=rank+"（造出 "+S.made+" 字）";
+  var tips=[];
+  if(hit<100&&S.basesCompleted>0)tips.push("首放命中率 "+hit+"%：先想清楚笔画是横、竖还是点，再想它该待在上、下、左、右还是中间——位置就是证据。");
+  tips.push("多解字别急着走——变遍一个字，等于把它全家族认了一遍。");
+  el("coachTip").textContent="教练笔记："+tips.join(" ");
+  sfx.win();
+}
+// ---------- 绑定 ----------
+el("btnContinue").onclick=function(){
+  sfx.ui();
+  el("againPanel").classList.add("hidden");
+  el("fb").classList.add("hidden");
+  var stage=el("stage");
+  stage.classList.remove("glow");
+  var oldNew=stage.querySelector(".new-char");
+  if(oldNew)oldNew.remove();
+  var cb=el("charBox");
+  cb.textContent=S.base;cb.className="base-char";cb.style.display="flex";
+  eyes("idle");
+  S.stage="pick";
+  nextTarget(false);
+};
+el("btnNext").onclick=function(){ sfx.ui(); el("againPanel").classList.add("hidden"); el("fb").classList.add("hidden"); nextBase(); };
+el("nextBtn").onclick=function(){ sfx.ui(); nextBase(); };
+el("startBtn").onclick=startRound;
+el("againBtn").onclick=startRound;
+el("backBtn").onclick=function(){el("done").classList.add("hidden");el("setup").classList.remove("hidden");};
+el("muteBtn").onclick=function(){ unlock();setMuted(!isMuted()); el("muteBtn").textContent=isMuted()?"🔇":"🔊"; };
+document.addEventListener("pointerdown",function(){unlock();},{once:false});
+renderGrades();
+setInterval(function(){
+  var d=el("dbg");
+  if(d)d.textContent="stage="+S.stage+" · 目标="+(S.target?S.target.c:"-")+" · 已变="+S.made+" · 放置次数="+S.attempts+" · 笔画块在架="+(el("tokenRow").children.length-0);
+},400);
+</script>
+<div id="errBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:#c0392b;color:#fff;font:12px/1.6 monospace;padding:8px;z-index:9999;word-break:break-all;"></div>
+<div id="dbg" style="font-size:10px;color:#a89c88;text-align:center;margin-top:4px;font-family:monospace;"></div>
+<script>
+window.onerror=function(msg,src,line){var b=document.getElementById("errBanner");if(b){b.style.display="block";b.textContent="脚本错误: "+msg+" @line "+line;}var d=document.getElementById("dbg");if(d)d.textContent="ERROR: "+msg;};
+window.addEventListener("unhandledrejection",function(e){var b=document.getElementById("errBanner");if(b){b.style.display="block";b.textContent="异步错误: "+e.reason;}});
+</script>
+</body>
+</html>

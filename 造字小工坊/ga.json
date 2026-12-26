@@ -1,0 +1,30 @@
+{
+    "id":  "hanzi",
+    "license":  {
+                    "code":  "MIT",
+                    "file":  "LICENSE"
+                },
+    "title":  "造字小工坊",
+    "title_en":  "Character Workshop",
+    "subtitle":  "点一笔，字就活了",
+    "tagline":  "Add one stroke to a Chinese character and watch it come alive with reading and words.",
+    "domain":  "汉字字形结构：一笔增补变换、形近字辨析、字音字义联结",
+    "knowledgeGoal":  "通过「加一笔」字形变换与形近辨析，建立 6-9 岁儿童对汉字部件与笔画结构的敏感度，减少形近字混淆。",
+    "material":  "汉字加一笔（one-stroke transformation）：按识字量三档出题（独体字起步/进阶/挑战多解家族），每题一个底字四个候选字，训练笔画结构与形近辨析。",
+    "genre":  "character-form puzzle",
+    "playerModes":  [
+                        "single"
+                    ],
+    "minutes":  5,
+    "entry":  "game/index.html",
+    "version":  "0.4.1",
+    "i18n":  {
+                 "locales":  [
+                                 "zh-CN",
+                                 "en"
+                             ],
+                 "default":  "zh-CN",
+                 "dir":  "game/i18n"
+             },
+    "engine":  "plain"
+}
