@@ -8,13 +8,13 @@
 
 打开就能玩，不需要安装，也不需要注册。点「开始玩」直接进入。
 
-| 游戏 | 练什么 · 怎么玩 | 开始玩 |
+| 游戏 | 练什么 · 怎么玩 | 试玩 |
 | --- | --- | --- |
-| 🕵️ 估算侦探社 · 抓 Bug 考核 | 练**数感与估算**。计算器 AI 的答案里混进了错误，玩家扮演侦探，用估算区间和个位检查两种方法判断每个答案对不对，不靠硬算。 | [开始破案](https://jared-jail.github.io/MiGongLan-Game-Arcade/估算侦探/) |
-| 🐼 熊猫餐厅 · 单词喂食记 | 练**英语单词拼写**。小动物只吃拼写正确的食物，按字母顺序点选喂给客人，喂对一整只，单词就住进「我的词典库」。 | [开门营业](https://jared-jail.github.io/MiGongLan-Game-Arcade/熊猫餐厅/game/) |
-| ⚒️ 造字小工坊 · 点笔版 | 练**汉字结构与笔画**。看提示把笔画块拖到正确位置，字就变成一个新字；一个字能变多少种，由玩家决定。 | [进坊开工](https://jared-jail.github.io/MiGongLan-Game-Arcade/造字小工坊/game/) |
-| 🍬 单词变形消消乐 | 练**单词的变形与词性**。找出同一个词的「一家人」（如动词、名词、形容词形式），凑齐一组就消除，认得出变形才算真的认识这个词。 | [开始消除](https://jared-jail.github.io/MiGongLan-Game-Arcade/单词变形消消乐/game/) |
-| 🔫 三角洲 · 简算突击 | 练**简便运算的方法选择**。每发子弹对应一道算式，出手前先判断该用哪条简算规律，瞄得越准，中靶越多。 | [子弹上膛](https://jared-jail.github.io/MiGongLan-Game-Arcade/简算突击/game/) |
+| 🕵️ 估算侦探社 | **数感与估算**。计算器 AI 的答案里混进了错误，用估算区间和个位检查判断对错。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/估算侦探/) |
+| 🐼 熊猫餐厅 | **英语单词拼写**。小动物只吃拼写正确的食物，按字母顺序喂对，单词收进词典库。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/熊猫餐厅/game/) |
+| ⚒️ 造字小工坊 | **汉字结构与笔画**。把笔画块拖到正确位置，字就变成一个新字。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/造字小工坊/game/) |
+| 🍬 单词变形消消乐 | **单词变形与词性**。找出同一个词的不同形式，凑齐一组消除。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/单词变形消消乐/game/) |
+| 🔫 三角洲 · 简算突击 | **简便运算选规律**。每发子弹一道算式，先判断该用哪条简算规律再开枪。 | [▶ 玩](https://jared-jail.github.io/MiGongLan-Game-Arcade/简算突击/game/) |
 
 ## 什么是学习化游戏
 
