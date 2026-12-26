@@ -1,0 +1,24 @@
+{
+  "id": "wordpop",
+  "title": "单词变形消消乐",
+  "title_en": "Word Form Pop",
+  "subtitle": "找到同一个词的「一家人」，凑齐一组就消除",
+  "version": "0.2.0",
+  "entry": "game/index.html",
+  "knowledgeGoal": "初中词形变化：动词时态（原形/过去式/现在分词）、形容词级别（原级/比较级/最高级）、名词单复数；配合时间标志词的句子运用与 will+原形考点",
+  "genre": "消除配对",
+  "license": "MIT",
+  "engine": "vanilla-html",
+  "language": "zh-CN",
+  "designer": "33（迷宫蓝少年社会学院）",
+  "modes": {
+    "verb": "动词时态局 · 3张一组 · 含 will 特殊关（每消5组）",
+    "adj": "形容词级别局 · 3张一组（原级/比较级/最高级）",
+    "noun": "名词单复数局 · 2张一组（含单复同形陷阱 sheep）"
+  },
+  "bank": {
+    "verb": "28族/局抽10",
+    "adj": "22族/局抽10",
+    "noun": "30族/局抽15"
+  }
+}

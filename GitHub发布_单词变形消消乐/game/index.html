@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>单词变形消消乐</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:#fff7ec;color:#3a3a3a;font-family:"Microsoft YaHei",sans-serif;min-height:100vh;
+       background-image:radial-gradient(#f0e2cc 1.2px,transparent 1.2px);background-size:22px 22px;}
+  .hidden{display:none !important;}
+  button{font-family:inherit;cursor:pointer;}
+  /* ---------- 开始屏 ---------- */
+  #screenStart{max-width:760px;margin:0 auto;padding:36px 16px 50px;text-align:center;}
+  #screenStart h1{font-size:30px;}
+  #screenStart h1 span{display:inline-block;padding:2px 6px;border-radius:8px;margin:0 1px;}
+  #screenStart .sub{color:#8a8378;margin-top:8px;font-size:14px;line-height:1.7;}
+  .secTitle{text-align:left;margin:28px 0 10px;font-size:15px;color:#6b6357;border-left:4px solid #ff8a3d;padding-left:10px;font-weight:700;}
+  .modeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
+  .modeCard{background:#fff;border:2px solid #f0e2cc;border-radius:14px;padding:16px 12px;cursor:pointer;transition:.15s;text-align:center;box-shadow:0 3px 0 #e8dcc6;}
+  .modeCard:hover{transform:translateY(-3px);border-color:#ff8a3d;}
+  .modeCard.sel{border-color:#ff8a3d;background:#fff6ee;box-shadow:0 0 0 3px rgba(255,138,61,.3);}
+  .modeCard .mi{font-size:26px;}
+  .modeCard .mn{font-size:16px;font-weight:800;margin:6px 0 4px;}
+  .modeCard .md{font-size:12px;color:#8a8378;line-height:1.6;}
+  .bigBtn{margin-top:28px;background:#ff8a3d;color:#fff;border:none;border-radius:14px;font-size:19px;font-weight:800;padding:15px 54px;letter-spacing:2px;box-shadow:0 4px 0 #d96c22;transition:.12s;}
+  .bigBtn:hover{transform:translateY(-2px);}
+  .bigBtn:disabled{opacity:.35;box-shadow:none;cursor:not-allowed;transform:none;}
+  .startNote{margin-top:14px;font-size:12px;color:#a39a8b;line-height:1.8;}
+  /* ---------- 游戏屏 ---------- */
+  #screenGame{max-width:760px;margin:0 auto;padding:14px 12px 30px;}
+  #hud{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #f0e2cc;border-radius:12px;padding:10px 14px;box-shadow:0 3px 0 #e8dcc6;flex-wrap:wrap;gap:6px;}
+  #hud .hm{font-weight:800;font-size:15px;}
+  #hud .hs{font-size:12.5px;color:#6b6357;} #hud .hs b{color:#ff6a2d;font-size:15px;}
+  #tipBar{text-align:center;font-size:13px;color:#8a8378;margin:10px 0 4px;min-height:20px;}
+  #board{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:6px;}
+  .tile{aspect-ratio:1/1.02;border-radius:9px;display:flex;align-items:center;justify-content:center;
+        font-weight:700;font-size:clamp(11px,2.6vw,17px);color:#4a4436;cursor:pointer;user-select:none;
+        box-shadow:2px 3px 6px rgba(90,70,40,.18);transition:transform .1s,box-shadow .1s,opacity .3s;
+        word-break:break-word;text-align:center;padding:2px;line-height:1.15;}
+  .tile:hover{transform:translateY(-2px) scale(1.03);}
+  .tile.sel{transform:scale(1.1) translateY(-3px);box-shadow:0 0 0 3px #ff6a2d,0 6px 10px rgba(90,70,40,.25);z-index:2;}
+  .tile.pop{animation:pop .38s forwards;} @keyframes pop{40%{transform:scale(1.35) rotate(6deg);opacity:1;}100%{transform:scale(0);opacity:0;}}
+  .tile.shake{animation:shk .4s;} @keyframes shk{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px) rotate(-2deg);}50%{transform:translateX(5px) rotate(2deg);}75%{transform:translateX(-3px);}}
+  .tile.gone{opacity:0;pointer-events:none;}
+  /* 规则卡 */
+  #ruleCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:#fff;
+            border:3px solid #ffb14d;border-radius:16px;padding:20px 26px;text-align:center;max-width:420px;width:88%;
+            box-shadow:0 10px 30px rgba(90,70,40,.3);}
+  #ruleCard .rf{font-size:22px;font-weight:800;color:#ff6a2d;margin-bottom:8px;}
+  #ruleCard .rr{font-size:14px;color:#5a5347;background:#fff3e2;border-radius:8px;padding:8px 10px;line-height:1.6;}
+  #ruleCard .rk{font-size:12px;color:#a39a8b;margin-top:10px;}
+  /* 句子挑战 / will 关 模态 */
+  #modal{position:fixed;inset:0;background:rgba(60,45,20,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;}
+  #modalCard{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 12px 34px rgba(60,45,20,.35);}
+  #modalTitle{font-size:18px;font-weight:800;color:#ff6a2d;margin-bottom:6px;}
+  #modalSub{font-size:12.5px;color:#a39a8b;margin-bottom:14px;}
+  #modalSentence{font-size:17px;font-weight:700;background:#fff3e2;border-radius:10px;padding:14px 12px;line-height:1.6;margin-bottom:14px;word-break:break-word;}
+  #modalSentence b{color:#ff6a2d;}
+  .optBtn{display:block;width:100%;margin:8px 0;padding:11px;border:2px solid #f0d9b8;background:#fffdf8;border-radius:10px;font-size:15.5px;font-weight:700;color:#4a4436;transition:.12s;}
+  .optBtn:hover{border-color:#ff8a3d;background:#fff6ee;}
+  .optBtn.good{border-color:#4caf7d;background:#eaf7ef;color:#2c7a52;}
+  .optBtn.badp{border-color:#d9483b;background:#fdecea;color:#a33;}
+  #modalFb{font-size:13px;line-height:1.7;margin-top:10px;color:#6b6357;min-height:20px;}
+  #modalBtn{margin-top:12px;background:#4caf7d;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;padding:11px 34px;display:none;margin-left:auto;margin-right:auto;}
+  /* 结算 */
+  #screenEnd{max-width:560px;margin:0 auto;padding:60px 16px;text-align:center;}
+  #endRank{font-size:38px;font-weight:900;color:#ff8a3d;margin:14px 0 4px;letter-spacing:3px;}
+  .statGrid{display:flex;justify-content:center;gap:12px;margin:24px 0;flex-wrap:wrap;}
+  .statBox{background:#fff;border:2px solid #f0e2cc;border-radius:12px;padding:14px 20px;min-width:120px;box-shadow:0 3px 0 #e8dcc6;}
+  .statBox .sv{font-size:24px;font-weight:800;color:#ff6a2d;}
+  .statBox .sk{font-size:11.5px;color:#a39a8b;margin-top:4px;}
+  #endNote{font-size:13px;color:#8a8378;line-height:1.8;margin-bottom:22px;}
+</style>
+</head>
+<body>
+
+<!-- 开始屏 -->
+<div id="screenStart">
+  <h1><span style="background:#ffe3a3;">单词</span><span style="background:#ffd0d9;">变形</span><span style="background:#cdeef7;">消消乐</span></h1>
+  <div class="sub">找到同一个词的「一家人」，凑齐一组就消除<br>认得出变形，才算真的认识这个词</div>
+  <div class="secTitle">选择牌局</div>
+  <div class="modeGrid" id="modeGrid"></div>
+  <button class="bigBtn" id="startBtn" disabled>开 始 消 消 乐 🍬</button>
+  <div class="startNote">动词局每消 5 组触发 will 特殊关 ｜ 每消 3 组弹句子挑战卡<br>选错不扣分——找错家族会告诉你错在哪</div>
+</div>
+
+<!-- 游戏屏 -->
+<div id="screenGame" class="hidden">
+  <div id="hud">
+    <div class="hm" id="hMode"></div>
+    <div class="hs">已消 <b id="hGroups">0</b>/<span id="hTotal"></span> 组 · 连消 <b id="hCombo">0</b></div>
+  </div>
+  <div id="tipBar">点选同一家的变形，凑齐一组自动消除</div>
+  <div id="board"></div>
+</div>
+
+<!-- 规则卡 -->
+<div id="ruleCard" class="hidden">
+  <div class="rf" id="rcForms"></div>
+  <div class="rr" id="rcRule"></div>
+  <div class="rk" id="rcHint">自动继续…</div>
+</div>
+
+<!-- 句子挑战 / will 关 -->
+<div id="modal" class="hidden">
+  <div id="modalCard">
+    <div id="modalTitle"></div>
+    <div id="modalSub"></div>
+    <div id="modalSentence"></div>
+    <div id="modalOpts"></div>
+    <div id="modalFb"></div>
+    <button id="modalBtn">继续 ▸</button>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div id="screenEnd" class="hidden">
+  <div style="font-size:22px;font-weight:800;">本轮结算</div>
+  <div id="endRank"></div>
+  <div class="statGrid">
+    <div class="statBox"><div class="sv" id="sGroups"></div><div class="sk">消除组数</div></div>
+    <div class="statBox"><div class="sv" id="sCombo"></div><div class="sk">最大连消</div></div>
+    <div class="statBox"><div class="sv" id="sSent"></div><div class="sk">句子挑战正确率</div></div>
+  </div>
+  <div id="endNote"></div>
+  <button class="bigBtn" id="againBtn">再来一局 🔁</button>
+  <div style="margin-top:12px;"><button class="optBtn" id="backBtn" style="display:inline-block;width:auto;padding:9px 24px;font-size:13px;">← 换个牌局</button></div>
+</div>
+
+<script>
+/*BANK_START*/
+const BANK = {
+  verb: { icon:"🔴", label:"动词时态局", set:3, board:10, kinds:["原形","过去式","现在分词"], sub:"三张一组：原形 + 过去式 + 现在分词",
+    families:[
+      {id:"v1", forms:["go","went","going"], rule:"不规则动词：过去式 went 要单独记，going 直接加 ing"},
+      {id:"v2", forms:["write","wrote","writing"], rule:"不规则过去式 wrote；去 e 加 ing"},
+      {id:"v3", forms:["make","made","making"], rule:"不规则过去式 made；去 e 加 ing"},
+      {id:"v4", forms:["take","took","taking"], rule:"不规则过去式 took；去 e 加 ing"},
+      {id:"v5", forms:["stop","stopped","stopping"], rule:"双写规则：重读闭音节，双写末字母再加 ed / ing"},
+      {id:"v6", forms:["study","studied","studying"], rule:"变 y 规则：辅音字母 + y，变 i 加 ed"},
+      {id:"v7", forms:["live","lived","living"], rule:"去 e 规则：去 e 加 ed / ing"},
+      {id:"v8", forms:["run","ran","running"], rule:"不规则过去式 ran；双写 n 加 ing"},
+      {id:"v9", forms:["eat","ate","eating"], rule:"不规则过去式 ate；直接加 ing"},
+      {id:"v10", forms:["swim","swam","swimming"], rule:"不规则过去式 swam；双写 m 加 ing"},
+      {id:"v11", forms:["play","played","playing"], rule:"直接加：普通结尾直接加 ed / ing"},
+      {id:"v12", forms:["watch","watched","watching"], rule:"直接加：ch 结尾 ed 发 /t/，ing 直接加"},
+      {id:"v13", forms:["clean","cleaned","cleaning"], rule:"直接加：最省心的规则动词"},
+      {id:"v14", forms:["help","helped","helping"], rule:"直接加：ed 读 /t/"},
+      {id:"v15", forms:["want","wanted","wanting"], rule:"直接加：ed 读 /id/"},
+      {id:"v16", forms:["use","used","using"], rule:"去 e 规则：去 e 加 ed / ing"},
+      {id:"v17", forms:["hope","hoped","hoping"], rule:"去 e 规则：去 e 加 ed / ing"},
+      {id:"v18", forms:["love","loved","loving"], rule:"去 e 规则：去 e 加 ed / ing"},
+      {id:"v19", forms:["dance","danced","dancing"], rule:"去 e 规则：去 e 加 ed / ing"},
+      {id:"v20", forms:["carry","carried","carrying"], rule:"变 y 规则：辅音字母 + y，变 i 加 ed"},
+      {id:"v21", forms:["plan","planned","planning"], rule:"双写规则：双写 n 再加 ed / ing"},
+      {id:"v22", forms:["get","got","getting"], rule:"不规则过去式 got；双写 t 加 ing"},
+      {id:"v23", forms:["come","came","coming"], rule:"不规则过去式 came；去 e 加 ing"},
+      {id:"v24", forms:["see","saw","seeing"], rule:"不规则过去式 saw；ee 结尾直接加 ing"},
+      {id:"v25", forms:["buy","bought","buying"], rule:"不规则过去式 bought 要单独记"},
+      {id:"v26", forms:["sing","sang","singing"], rule:"不规则过去式 sang；直接加 ing"},
+      {id:"v27", forms:["drink","drank","drinking"], rule:"不规则过去式 drank；直接加 ing"},
+      {id:"v28", forms:["begin","began","beginning"], rule:"不规则过去式 began；双写 n 加 ing"}
+    ],
+    sentences:[
+      {s:"Yesterday I ____ (go) to the library.", opts:["go","went","going"], ans:1, why:"yesterday（昨天）是过去式的信号词 → went"},
+      {s:"Look! The children ____ (swim) in the river.", opts:["swim","swam","swimming"], ans:2, why:"Look! 说明动作正在进行 → 现在分词 swimming"},
+      {s:"I ____ (visit) my grandma tomorrow.", opts:["will visit","visited","visiting"], ans:0, why:"tomorrow 是将来时的信号词 → will + 原形"},
+      {s:"They ____ (play) football last Sunday.", opts:["play","played","playing"], ans:1, why:"last Sunday（上周日）→ 过去式 played"},
+      {s:"Listen! Someone ____ (sing) in the music room.", opts:["sings","is singing","sang"], ans:1, why:"Listen! 说明正在进行 → is singing"},
+      {s:"We ____ (have) a picnic next week.", opts:["will have","had","having"], ans:0, why:"next week → 将来时 will + 原形"},
+      {s:"My father ____ (watch) TV every evening.", opts:["watches","watched","watching"], ans:0, why:"every evening → 一般现在时；主语三单，watch 加 es"},
+      {s:"He ____ (buy) a book yesterday afternoon.", opts:["bought","buys","buying"], ans:0, why:"yesterday afternoon → 过去式 bought"},
+      {s:"We ____ (clean) the classroom now.", opts:["cleaned","are cleaning","cleans"], ans:1, why:"now → 现在进行时 are cleaning"},
+      {s:"They ____ (swim) next Sunday.", opts:["will swim","swam","swimming"], ans:0, why:"next Sunday → 将来时 will + 原形"}
+    ],
+    willStage:[
+      {s:"I ____ (be) a teacher in ten years.", opts:["will be","will is","will was"], ans:0, why:"will 后面永远用原形：will be"},
+      {s:"Tomorrow it ____ (rain).", opts:["will rains","will rain","will raining"], ans:1, why:"will 后面用原形：will rain"},
+      {s:"She ____ (go) to Beijing next month.", opts:["will goes","will went","will go"], ans:2, why:"will 后面用原形：will go"}
+    ]},
+  adj: { icon:"🟡", label:"形容词级别局", set:3, board:10, kinds:["原级","比较级","最高级"], sub:"三张一组：原级 + 比较级 + 最高级",
+    families:[
+      {id:"a1", forms:["big","bigger","biggest"], rule:"双写规则：重读闭音节，双写末字母再加 er / est"},
+      {id:"a2", forms:["happy","happier","happiest"], rule:"变 y 规则：辅音字母 + y，变 i 加 er / est"},
+      {id:"a3", forms:["good","better","best"], rule:"不规则：good → better → best 要单独背"},
+      {id:"a4", forms:["bad","worse","worst"], rule:"不规则：bad → worse → worst 要单独背"},
+      {id:"a5", forms:["tall","taller","tallest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a6", forms:["thin","thinner","thinnest"], rule:"双写规则：双写 n 再加 er / est"},
+      {id:"a7", forms:["hot","hotter","hottest"], rule:"双写规则：双写 t 再加 er / est"},
+      {id:"a8", forms:["large","larger","largest"], rule:"去 e 规则：去 e 加 er / est"},
+      {id:"a9", forms:["beautiful","more beautiful","most beautiful"], rule:"长词规则：多音节词用 more / most 前置"},
+      {id:"a10", forms:["many","more","most"], rule:"不规则：many → more → most"},
+      {id:"a11", forms:["small","smaller","smallest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a12", forms:["long","longer","longest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a13", forms:["short","shorter","shortest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a14", forms:["strong","stronger","strongest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a15", forms:["young","younger","youngest"], rule:"直接加：短词直接加 er / est"},
+      {id:"a16", forms:["easy","easier","easiest"], rule:"变 y 规则：辅音字母 + y，变 i 加 er / est"},
+      {id:"a17", forms:["heavy","heavier","heaviest"], rule:"变 y 规则：辅音字母 + y，变 i 加 er / est"},
+      {id:"a18", forms:["early","earlier","earliest"], rule:"变 y 规则：辅音字母 + y，变 i 加 er / est"},
+      {id:"a19", forms:["late","later","latest"], rule:"去 e 规则：去 e 加 er / est"},
+      {id:"a20", forms:["wide","wider","widest"], rule:"去 e 规则：去 e 加 er / est"},
+      {id:"a21", forms:["safe","safer","safest"], rule:"去 e 规则：去 e 加 er / est"},
+      {id:"a22", forms:["little","less","least"], rule:"不规则：little → less → least"}
+    ],
+    sentences:[
+      {s:"The Yangtze River is ____ (long) than the Yellow River.", opts:["long","longer","longest"], ans:1, why:"有 than（比）→ 用比较级 longer"},
+      {s:"It's the ____ (big) city in China.", opts:["big","bigger","biggest"], ans:2, why:"the ... in China（范围内第一）→ 最高级 biggest"},
+      {s:"This book is ____ (interesting) than that one.", opts:["more interesting","interestinger","most interesting"], ans:0, why:"长词的比较级用 more，不加 er"},
+      {s:"Winter is the ____ (cold) season of the year.", opts:["cold","colder","coldest"], ans:2, why:"of the year（一年范围内第一）→ 最高级 coldest"},
+      {s:"Lucy is ____ (tall) than Lily.", opts:["tall","taller","tallest"], ans:1, why:"有 than（比）→ 用比较级 taller"},
+      {s:"This is the ____ (busy) street in town.", opts:["busier","busiest","busy"], ans:1, why:"the ... in town（范围内第一）→ 变 y 加 est：busiest"}
+    ]},
+  noun: { icon:"🟢", label:"名词单复数局", set:2, board:15, kinds:["单数","复数"], sub:"两张一组：单数 + 复数",
+    families:[
+      {id:"n1", forms:["box","boxes"], rule:"x 结尾加 es"},
+      {id:"n2", forms:["bus","buses"], rule:"s 结尾加 es"},
+      {id:"n3", forms:["city","cities"], rule:"辅音字母 + y：变 i 加 es"},
+      {id:"n4", forms:["key","keys"], rule:"元音字母 + y：直接加 s"},
+      {id:"n5", forms:["knife","knives"], rule:"f / fe 结尾：变 ves"},
+      {id:"n6", forms:["leaf","leaves"], rule:"f 结尾：变 ves"},
+      {id:"n7", forms:["child","children"], rule:"不规则：child → children 要单独背"},
+      {id:"n8", forms:["foot","feet"], rule:"不规则：oo 变 ee"},
+      {id:"n9", forms:["tooth","teeth"], rule:"不规则：oo 变 ee"},
+      {id:"n10", forms:["man","men"], rule:"不规则：a 变 e"},
+      {id:"n11", forms:["woman","women"], rule:"不规则：a 变 e"},
+      {id:"n12", forms:["mouse","mice"], rule:"不规则：mouse → mice"},
+      {id:"n13", forms:["sheep","sheep"], rule:"单复同形陷阱：sheep 的复数还是 sheep！"},
+      {id:"n14", forms:["tomato","tomatoes"], rule:"o 结尾加 es"},
+      {id:"n15", forms:["photo","photos"], rule:"o 结尾直接加 s（和 tomato 对比记）"},
+      {id:"n16", forms:["book","books"], rule:"直接加 s：最普通的规则复数"},
+      {id:"n17", forms:["apple","apples"], rule:"直接加 s"},
+      {id:"n18", forms:["teacher","teachers"], rule:"直接加 s"},
+      {id:"n19", forms:["watch","watches"], rule:"ch 结尾加 es"},
+      {id:"n20", forms:["dish","dishes"], rule:"sh 结尾加 es"},
+      {id:"n21", forms:["class","classes"], rule:"s 结尾加 es"},
+      {id:"n22", forms:["baby","babies"], rule:"辅音字母 + y：变 i 加 es"},
+      {id:"n23", forms:["family","families"], rule:"辅音字母 + y：变 i 加 es"},
+      {id:"n24", forms:["story","stories"], rule:"辅音字母 + y：变 i 加 es"},
+      {id:"n25", forms:["wolf","wolves"], rule:"f 结尾：变 ves"},
+      {id:"n26", forms:["shelf","shelves"], rule:"f 结尾：变 ves"},
+      {id:"n27", forms:["person","people"], rule:"不规则：person → people 要单独背"},
+      {id:"n28", forms:["fish","fish"], rule:"单复同形陷阱：fish 的复数还是 fish！"},
+      {id:"n29", forms:["hero","heroes"], rule:"o 结尾加 es（有生命的 o 加 es）"},
+      {id:"n30", forms:["piano","pianos"], rule:"o 结尾直接加 s（和 hero 对比记）"}
+    ],
+    sentences:[
+      {s:"There are three ____ (child) in the room.", opts:["childs","children","childrens"], ans:1, why:"child 的复数是不规则的 children"},
+      {s:"I bought two ____ (knife) yesterday.", opts:["knifes","knives","knive"], ans:1, why:"knife 复数：f 变 ves → knives"},
+      {s:"How many ____ (sheep) are there on the farm?", opts:["sheeps","sheep","sheepes"], ans:1, why:"sheep 单复同形，复数还是 sheep"},
+      {s:"There are ten ____ (class) in our school.", opts:["class","classes","classies"], ans:1, why:"class 以 s 结尾 → 加 es：classes"},
+      {s:"Mum bought three ____ (tomato).", opts:["tomatos","tomatoes","tomato"], ans:1, why:"tomato 复数：o 结尾加 es → tomatoes"},
+      {s:"I can see many ____ (wolf) in the picture.", opts:["wolfs","wolves","wolfes"], ans:1, why:"wolf 复数：f 变 ves → wolves"}
+    ]}
+};
+/*BANK_END*/
+
+/* ---------- 音效 ---------- */
+var AC=null;
+function ac(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function tone(f,dur,type,vol,at,slide){ var c=ac(); if(!c)return; var t=c.currentTime+(at||0);
+  var o=c.createOscillator(),g=c.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+0.02); }
+var sfx={
+  pick:function(){ tone(660,0.06,"triangle",0.09); },
+  pop:function(){ tone(520,0.09,"triangle",0.16,0,880); tone(780,0.12,"triangle",0.12,0.06,1240); },
+  combo:function(n){ var base=520+Math.min(n,6)*70; tone(base,0.09,"triangle",0.12); tone(base*1.25,0.12,"triangle",0.1,0.08); },
+  wrong:function(){ tone(180,0.16,"sawtooth",0.1,0,120); },
+  card:function(){ tone(880,0.1,"sine",0.1); tone(1174,0.14,"sine",0.09,0.09); },
+  good:function(){ tone(659,0.1,"triangle",0.13); tone(880,0.16,"triangle",0.13,0.09); },
+  bad:function(){ tone(200,0.2,"sawtooth",0.1,0,140); },
+  fanfare:function(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.22,"triangle",0.13,i*0.12); }); }
+};
+var PAPER=["#ffe9a8","#ffd0d9","#cdeef7","#d6f2d9","#e8dcf7","#ffe0bd"];
+
+/* ---------- 状态 ---------- */
+var S={mode:null,deck:[],sel:[],groups:0,total:0,combo:0,bestCombo:0,sentAsked:0,sentRight:0,wrongLock:false};
+var PENDING=[]; // 待触发的挑战：'sent' / 'will'
+function el(id){return document.getElementById(id);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- 开始屏 ---------- */
+(function(){
+  var mg=el("modeGrid");
+  ["verb","adj","noun"].forEach(function(k){
+    var M=BANK[k];
+    var d=document.createElement("div"); d.className="modeCard";
+    d.innerHTML='<div class="mi">'+M.icon+'</div><div class="mn">'+M.label+'</div><div class="md">'+M.sub+'<br>词库 '+M.families.length+' 族 · 每局随机抽 '+M.board+' 族</div>'
+    d.onclick=function(){ sfx.pick(); S.mode=k;
+      Array.prototype.forEach.call(mg.children,function(c){c.classList.remove("sel");});
+      d.classList.add("sel"); el("startBtn").disabled=false; };
+    mg.appendChild(d);
+  });
+})();
+
+el("startBtn").onclick=function(){ sfx.pick(); newRound(); };
+function newRound(){
+  var M=BANK[S.mode];
+  S.groups=0; S.combo=0; S.bestCombo=0; S.sentAsked=0; S.sentRight=0; S.sel=[]; S.wrongLock=false; PENDING=[];
+  S.total=M.board;
+  el("hMode").textContent=M.icon+" "+M.label;
+  el("hTotal").textContent=S.total;
+  el("hGroups").textContent="0"; el("hCombo").textContent="0";
+  buildBoard();
+  el("screenStart").classList.add("hidden");
+  el("screenEnd").classList.add("hidden");
+  el("screenGame").classList.remove("hidden");
+}
+function buildBoard(){
+  var M=BANK[S.mode];
+  S.deck=[];
+  var fams=shuffle(M.families.slice()).slice(0,M.board); // 每局随机抽词
+  fams.forEach(function(f){
+    f.forms.forEach(function(txt,ki){ S.deck.push({fam:f.id,kind:ki,text:txt,fi:fi}); });
+  });
+  shuffle(S.deck);
+  var b=el("board"); b.innerHTML="";
+  S.deck.forEach(function(t,idx){
+    var d=document.createElement("div"); d.className="tile";
+    d.style.background=PAPER[idx%PAPER.length];
+    d.style.transform="rotate("+((idx%5)-2)*0.8+"deg)";
+    d.textContent=t.text; d.dataset.idx=idx;
+    d.onclick=function(){ onTile(d,t); };
+    b.appendChild(d);
+  });
+  updateHud();
+}
+
+/* ---------- 选牌判定 ---------- */
+function onTile(elm,t){
+  if(S.wrongLock)return;
+  var M=BANK[S.mode];
+  if(elm.classList.contains("sel")){
+    elm.classList.remove("sel");
+    S.sel=S.sel.filter(function(x){return x.elm!==elm;});
+    return;
+  }
+  if(S.sel.length>=M.set)return;
+  sfx.pick();
+  elm.classList.add("sel");
+  S.sel.push({elm:elm,t:t});
+  if(S.sel.length===M.set) judge();
+}
+function judge(){
+  var M=BANK[S.mode], fam=S.sel[0].t.fam, sameFam=true, kinds=[];
+  S.sel.forEach(function(x){ if(x.t.fam!==fam)sameFam=false; kinds.push(x.t.kind); });
+  var dup=kinds.some(function(k,i){return kinds.indexOf(k)!==i;});
+  if(sameFam&&!dup){ success(fam); } else { fail(sameFam,dup); }
+}
+function success(famId){
+  var M=BANK[S.mode];
+  S.wrongLock=true;
+  S.combo++; if(S.combo>S.bestCombo)S.bestCombo=S.combo;
+  sfx.pop(); if(S.combo>1)sfx.combo(S.combo);
+  S.sel.forEach(function(x){ x.elm.classList.add("pop"); });
+  setTimeout(function(){
+    S.sel.forEach(function(x){ x.elm.classList.add("gone"); });
+    S.sel=[];
+    S.groups++; updateHud();
+    showRuleCard(famId);
+    // 挑战入队：每消3组→句子卡；动词局每消5组→will关
+    if(S.groups%3===0)PENDING.push("sent");
+    if(S.mode==="verb"&&S.groups%5===0)PENDING.push("will");
+  },380);
+}
+function showRuleCard(famId){
+  var M=BANK[S.mode];
+  var f=M.families.filter(function(x){return x.id===famId;})[0];
+  el("rcForms").textContent=f.forms.join(" · ");
+  el("rcRule").textContent="📖 "+f.rule;
+  el("ruleCard").classList.remove("hidden");
+  sfx.card();
+  if(_rcTimer)clearTimeout(_rcTimer);
+  _rcTimer=setTimeout(closeRuleCard,1600); // 自动继续，不用点
+}
+var _rcTimer=null;
+function closeRuleCard(){
+  if(_rcTimer){clearTimeout(_rcTimer);_rcTimer=null;}
+  if(el("ruleCard").classList.contains("hidden"))return;
+  el("ruleCard").classList.add("hidden");
+  S.wrongLock=false;
+  if(S.groups>=S.total){ setTimeout(endRound,250); return; }
+  runPending();
+}
+function fail(sameFam,dup){
+  S.wrongLock=true; S.combo=0; updateHud();
+  sfx.wrong();
+  S.sel.forEach(function(x){ x.elm.classList.add("shake"); });
+  var msg = dup ? "每一种变形只要一张——要凑齐「"+BANK[S.mode].kinds.join(" / ")+"」各一张"
+                : (sameFam ? "别急，再看看——还有别的变形没找齐" : "有一张不是这一家的——先认出哪个词的三种变形凑在一起");
+  el("tipBar").textContent="💡 "+msg;
+  setTimeout(function(){
+    S.sel.forEach(function(x){ x.elm.classList.remove("sel","shake"); });
+    S.sel=[]; S.wrongLock=false;
+  },750);
+}
+function updateHud(){ el("hGroups").textContent=S.groups; el("hCombo").textContent=S.combo; }
+
+/* ---------- 挑战队列 ---------- */
+function runPending(){
+  if(PENDING.length===0){ el("tipBar").textContent="继续找下一家！"; return; }
+  var next=PENDING.shift();
+  if(next==="sent")showSentence(); else showWill();
+}
+function showSentence(){
+  var M=BANK[S.mode];
+  var pool=M.sentences, q=pool[Math.floor(Math.random()*pool.length)];
+  S.sentAsked++;
+  openModal("📝 句子挑战卡","把它放进句子里——考考你会不会用",q,q);
+}
+function showWill(){
+  var pool=BANK.verb.willStage;
+  var q1=pool[Math.floor(Math.random()*pool.length)];
+  var rest=pool.filter(function(q){return q!==q1;});
+  var qs=[q1].concat(shuffle(rest.slice()).slice(0,2));
+  willSeq=qs; willIdx=0; willRight=0;
+  openModal("🚀 will 特殊关","考点：will 后面永远用动词原形",qs[0],null,true);
+}
+var willSeq=[],willIdx=0,willRight=0;
+function openModal(title,sub,q,sentQ,isWill){
+  el("modalTitle").textContent=title;
+  el("modalSub").textContent=sub;
+  el("modalSentence").innerHTML=q.s.replace("____","<b>____</b>");
+  var opts=el("modalOpts"); opts.innerHTML="";
+  var order=shuffle(q.opts.map(function(o,i){return {t:o,i:i};}));
+  order.forEach(function(o){
+    var b=document.createElement("button"); b.className="optBtn"; b.textContent=o.t;
+    b.onclick=function(){
+      Array.prototype.forEach.call(opts.children,function(c){c.disabled=true;});
+      var right=o.i===q.ans;
+      if(right){ b.classList.add("good"); sfx.good(); } else { b.classList.add("badp"); opts.children[q.ans!==undefined?order.findIndex(function(x){return x.i===q.ans;}):0].classList.add("good"); sfx.bad(); }
+      el("modalFb").innerHTML=(right?"✅ 答对了！":"❌ 正确答案："+q.opts[q.ans]+"<br>")+"💡 "+q.why;
+      if(right)S.sentRight++;
+      var btn=el("modalBtn"); btn.style.display="inline-block";
+      btn.onclick=function(){
+        btn.style.display="none";
+        if(isWill){ willIdx++;
+          if(willIdx<willSeq.length){ openModal("🚀 will 特殊关（"+(willIdx+1)+"/3）","考点：will 后面永远用动词原形",willSeq[willIdx],null,true); return; }
+          sfx.card(); el("tipBar").textContent="will 关完成——will 后面用原形，记住啦！"; closeModal(); runPending(); return;
+        }
+        closeModal(); runPending();
+      };
+    };
+    opts.appendChild(b);
+  });
+  el("modalFb").innerHTML="";
+  el("modalBtn").style.display="none";
+  el("modal").classList.remove("hidden");
+}
+function closeModal(){ el("modal").classList.add("hidden"); }
+
+/* ---------- 结算 ---------- */
+function endRound(){
+  sfx.fanfare();
+  var acc=S.sentAsked?Math.round(S.sentRight/S.sentAsked*100):100;
+  var rank = (S.groups>=S.total&&acc===100)?"词形大师 🏆":(S.groups>=S.total?"变形达人 🎖":(S.groups>=S.total*0.6?"见习学士 📖":"继续加油 💪"));
+  el("endRank").textContent=rank;
+  el("sGroups").textContent=S.groups+" / "+S.total;
+  el("sCombo").textContent=S.bestCombo;
+  el("sSent").textContent=(S.sentAsked?acc+"%":"—");
+  el("endNote").innerHTML = S.groups>=S.total
+    ? "整盘清空！这一族的每个变形都逃不过你的眼睛。换个牌局，把三族词形都拿下。"
+    : "盘上还有没认出的一家——点「再来一局」，这次先在脑子里把每个词的三种变形念一遍再动手。";
+  el("screenGame").classList.add("hidden");
+  el("screenEnd").classList.remove("hidden");
+}
+el("againBtn").onclick=function(){ sfx.pick(); newRound(); };
+el("backBtn").onclick=function(){ sfx.pick(); el("screenEnd").classList.add("hidden"); el("screenStart").classList.remove("hidden"); };
+
+/* 首次交互解锁音频 */
+window.addEventListener("pointerdown",function(){ac();},{once:false});
+</script>
+</body>
+</html>
